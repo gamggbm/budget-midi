@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Budget du midi</title>
+<meta name="claude:search" content="Site en français pour prévoir, mois par mois, le budget des repas du midi au lycée en zone B, de janvier à décembre 2027. Le calendrier marque les vacances scolaires et les jours fériés, ne compte pas le mercredi, et calcule le total du mois. On touche un jour pour noter ce qu'on a mangé et bu à midi, le prix payé et les protéines : le jour passe au vert, jaune, orange ou rouge selon le budget. Fond aubergine sombre, accent tomate, emojis. Calendrier de budget cantine.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#27122e;--up:#43244d;--ink:#fff4ea;--dim:#d3b9d6;--tom:#ff7152}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:760px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--tom);color:#2a0d08;padding-block:28px 24px}
+h1{margin:0;font-size:22px;font-weight:600}
+.now{font-size:clamp(60px,19vw,120px);font-weight:800;line-height:1;margin:14px 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+header p{margin:0;font-size:18px;font-weight:600}
+main{padding-block:26px 48px}
+h2{font-size:26px;line-height:1.1;margin:0 0 14px}
+button,input{font:inherit;color:inherit;border:0;border-radius:12px;min-height:48px;background:var(--up)}
+button{cursor:pointer;font-weight:600;padding:8px 14px}
+input{width:84px;text-align:center;font-weight:600;font-size:18px;border:2px solid #7d5488;background:#1c0b22}
+input[aria-invalid=true]{border-color:var(--tom)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top{display:flex;align-items:center;gap:8px}.top h1{flex:1;text-align:center;font-size:24px;font-weight:800}
+.sq{width:48px;padding:0;font-size:22px;flex:none}header button{background:#2a0d08;color:var(--ink)}button:disabled{opacity:.35;cursor:default}
+header .now,header p{text-align:center}
+main h2{margin-top:36px}main h2:first-child{margin-top:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal span{text-align:center;font-size:14px;color:var(--dim)}
+.cal button{min-height:56px;padding:4px 0;border-radius:10px;line-height:1.2;font-weight:800;font-size:17px;background:var(--up)}
+.cal small{display:block;font-size:13px;font-weight:600;white-space:nowrap}
+.cal .off{background:none;color:#a98bb0;font-weight:400}
+.cal .vac{background:#174a55;color:#c9f1f5;font-weight:600}.cal .fer{background:#e6c6f2;color:#2b1033}
+.g{--c:#4cc97a;--t:#06240f}.y{--c:#ffd84d;--t:#2b2100}.o{--c:#ff9a3d;--t:#2e1600}.r{--c:#d42a33;--t:#fff}
+.cal .g,.cal .y,.cal .o,.cal .r,.pill{background:var(--c);color:var(--t)}
+.cal .now-d{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}.cal [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+#info{margin:14px 0 0;padding:0;list-style:none}#info li{padding:4px 0}
+#day{background:var(--up);border-radius:16px;padding:16px;margin-top:14px}#day[hidden]{display:none}#day{scroll-margin:12px}#day b{font-size:20px}#day label{display:grid;gap:4px;font-weight:600;margin-top:12px}#day label input{width:100%}#day [type=text]{text-align:left;padding:8px 12px;font-weight:400}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+#day .pill{color:var(--t)}#day .pill,.pill{border-radius:12px;padding:10px 14px;margin:12px 0 0;font-weight:600}.pill:empty{display:none}
+.sv{border-radius:12px;padding:10px 14px;margin:0 0 20px;background:var(--up);font-weight:600;font-size:15px}.sv.bad{background:#d42a33;color:#fff}.sv a{color:inherit}
+#day .sv{margin:12px 0 0;padding:0;background:none;color:var(--ink)}#day .sv.bad{background:#d42a33;padding:10px 14px;color:#fff}
+.key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:14px 0 0;font-size:14px;line-height:1.2;font-weight:600;text-align:center}.key span{background:var(--c);color:var(--t);padding:8px 2px;border-radius:8px}
+.bil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bil div{font-size:15px;color:var(--dim);line-height:1.25}.bil strong{display:block;font-size:clamp(21px,6.4vw,34px);color:var(--ink);white-space:nowrap}#day p{margin:4px 0 0;color:var(--dim)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#day button{background:#613a6d}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}.four label{display:grid;gap:4px;font-weight:600}.four input{width:100%}
+#year{display:grid}#year button{display:flex;align-items:center;gap:10px;background:none;border-radius:0;border-top:1px solid #59366a;padding:8px 0;font-weight:400;text-align:left}
+#year b{width:6em;font-weight:600}#year i{flex:1;height:12px}#year i::before{content:"";display:block;height:100%;width:var(--w);background:var(--tom);border-radius:6px}
+#year span{width:6.2em;text-align:right;font-weight:600;white-space:nowrap}#year [aria-current] b{text-decoration:underline;text-underline-offset:4px}
+.note{color:var(--dim);font-size:15px;margin:16px 0 0}
+</style></head><body>
+<header><div class="in"><div class="top"><button class="sq" id="prev" aria-label="Mois précédent">‹</button><h1 id="mois"></h1><button class="sq" id="next" aria-label="Mois suivant">›</button></div><div class="now" id="now"></div><p id="sub"></p></div></header>
+<main class="in">
+<p class="sv" role="status"></p>
+<h2>🍽️ Mes midis au lycée</h2>
+<p class="note" style="margin:-6px 0 14px">Touche un jour pour noter ton repas du midi.</p>
+<div class="cal" id="cal"></div>
+<div id="day" hidden></div>
+<div class="key" aria-label="Couleurs"><span class="g">Budget respecté</span><span class="y">≤ 10&nbsp;% de trop</span><span class="o">≤ 25&nbsp;% de trop</span><span class="r">&gt; 25&nbsp;% de trop</span></div>
+<ul id="info"></ul>
+<h2>📊 Mon bilan du mois</h2>
+<div id="bilan"></div>
+<h2>💶 Mon budget habituel par midi</h2>
+<div class="four" id="four"></div>
+<button id="copy">Même montant que lundi partout</button>
+<h2>📅 Mon année 2027</h2>
+<div id="year"></div>
+<p class="note">Zone B, année 2027. À partir de septembre, change les jours si ton emploi du temps n'est plus le même. Le mercredi et le week-end ne comptent pas. Si ton lycée ferme un autre jour (examens, Vendredi saint en Alsace-Moselle), touche ce jour pour l'enlever.</p>
+</main>
+<script>
+{
+const KEY='budget-midi-v1',$=i=>document.getElementById(i);
+const J=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'],M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+// Zone B, année 2027 : premier et dernier jour sans cours
+const VAC=[['2026-12-19','2027-01-03','Vacances de Noël'],['2027-02-20','2027-03-07',"Vacances d'hiver"],['2027-04-17','2027-05-02','Vacances de printemps'],['2027-05-07','2027-05-07',"Pont de l'Ascension"],['2027-07-03','2027-09-01',"Vacances d'été"],['2027-10-23','2027-11-07','Vacances de la Toussaint'],['2027-12-18','2028-01-02','Vacances de Noël']];
+const FER={'2027-01-01':"Jour de l'an",'2027-03-29':'Lundi de Pâques','2027-05-01':'Fête du travail','2027-05-06':'Ascension','2027-05-08':'Victoire 1945','2027-05-17':'Lundi de Pentecôte','2027-07-14':'Fête nationale','2027-08-15':'Assomption','2027-11-01':'Toussaint','2027-11-11':'Armistice 1918','2027-12-25':'Noël'};
+const MOIS=Array.from({length:12},(_,i)=>[2027,i]);
+const iso=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const parts=k=>k.split('-').map((n,i)=>i===1?n-1:+n);
+const wd=k=>{const[y,m,d]=parts(k);return(new Date(y,m,d).getDay()+6)%7};
+const long=k=>{const[,m,d]=parts(k);return`${J[wd(k)]} ${d===1?'1er':d} ${M[m]}`};
+const today=()=>{const d=new Date();return iso(d.getFullYear(),d.getMonth(),d.getDate())};
+// L : repas notés, {f mangé, b bu, e centimes payés ou null, p grammes de protéines ou null}.
+// R : centimes habituels du lundi au dimanche. D : jours changés à la main.
+let S={R:[500,500,500,500,500,0,0],D:{},L:{}},cur=0,sel='',gone=null,stored=true;
+const okc=c=>Number.isInteger(c)&&c>=0&&c<=99900,okR=a=>Array.isArray(a)&&a.length===7&&a.every(okc);
+function clean(d){
+  if(okR(d))return{R:d,D:{},L:{}}; // ancienne version : un montant par jour de semaine
+  if(!d||!okR(d.R))return null;
+  return{R:d.R,D:Object.fromEntries(Object.entries(d.D||{}).filter(([k,c])=>/^\d{4}-\d\d-\d\d$/.test(k)&&okc(c))),L:Object.fromEntries(Object.entries(d.L||{}).filter(([k,x])=>/^\d{4}-\d\d-\d\d$/.test(k)&&x&&typeof x==='object').map(([k,x])=>[k,{f:String(x.f||'').slice(0,200),b:String(x.b||'').slice(0,200),e:okc(x.e)?x.e:null,p:typeof x.p==='number'&&x.p>=0&&x.p<=500?x.p:null}]))};
+}
+const eur=c=>(c/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',val=c=>(c/100).toFixed(2).replace('.',',');
+const cents=s=>{s=s.trim().replace(/\s*€$/,'');if(!s)return 0;return/^\d{1,3}([.,]\d{0,2})?$/.test(s)?Math.round(+s.replace(',','.')*100):NaN};
+const vac=k=>VAC.find(v=>k>=v[0]&&k<=v[1]);
+function off(k){const w=wd(k);if(FER[k])return['fer',`Férié : ${FER[k]}`];const v=vac(k);if(v)return['vac',v[2]];if(w===2)return['off','Mercredi : demi-journée, pas de repas'];if(w>4)return['off','Week-end'];return null}
+const amount=k=>off(k)?0:S.D[k]??S.R[wd(k)];
+const grade=(e,c)=>e<=c?'g':e<=c*1.1?'y':e<=c*1.25?'o':'r';
+const WORD={g:'budget respecté',y:'léger dépassement',o:'dépassement moyen',r:'gros dépassement'},DOT={g:'🟢',y:'🟡',o:'🟠',r:'🔴'};
+const gram=p=>p.toLocaleString('fr-FR',{maximumFractionDigits:1})+' g';
+const empty=x=>!x||(!x.f.trim()&&!x.b.trim()&&x.e===null&&x.p===null);
+const days=([y,m])=>Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>iso(y,m,i+1));
+const sum=mo=>days(mo).reduce((a,k)=>{const c=amount(k);return{t:a.t+c,n:a.n+(c>0)}},{t:0,n:0});
+const nb=n=>`${n} midi${n>1?'s':''}`;
+// Sauvegarde : un document privé par jour (ou 'cfg') sur le compte Claude, plus une copie dans le navigateur.
+// pend : éléments modifiés pas encore confirmés. cloud : off, wait, ok ou err.
+const PK=KEY+'-attente',START=JSON.stringify([500,500,500,500,500,0,0]);
+let pend=new Set(),col=null,ready=false,busy=false,cloud='off',tick=0;
+const rec=k=>k==='cfg'?{R:S.R}:{c:S.D[k]??null,...(S.L[k]||{f:'',b:'',e:null,p:null})};
+function put(k,d){
+  if(k==='cfg'){if(okR(d.R))S.R=[...d.R];return}
+  const x=clean({R:S.R,D:{[k]:d.c},L:{[k]:d}});if(k in x.D)S.D[k]=x.D[k];else delete S.D[k];
+  if(empty(x.L[k]))delete S.L[k];else S.L[k]=x.L[k];
+}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(PK,JSON.stringify([...pend]));stored=true}catch{stored=false}}
+function save(k){if(k)pend.add(k);keep();view();if(k==='cfg')fill();later(600)}
+function later(ms){clearTimeout(tick);tick=setTimeout(flush,ms)}
+async function flush(){
+  if(!ready||busy||!pend.size)return;busy=true;let wait=0;
+  for(const k of[...pend]){
+    const d=rec(k),j=JSON.stringify(d);
+    try{await col.doc(k).set(d);cloud='ok';if(JSON.stringify(rec(k))===j)pend.delete(k);else wait=400}
+    catch{cloud='err';wait=8000;break}
+  }
+  busy=false;keep();say();if(pend.size)later(wait||400);
+}
+function say(){
+  let t,bad=false;
+  if(cloud==='wait')t='⏳ Connexion à ta sauvegarde…';
+  else if(cloud==='err'){t="⚠️ Pas encore enregistré sur ton compte. Garde la page ouverte, je réessaie.";bad=true}
+  else if(cloud==='ok')t=pend.size?'⏳ Enregistrement…':'✅ Enregistré sur ton compte Claude';
+  else if(stored)t='💾 Enregistré dans ce navigateur seulement';
+  else{t="🚫 Rien ne s'enregistre ici : c'est un simple aperçu.";bad=true}
+  document.querySelectorAll('.sv').forEach(el=>{if(el.dataset.t===t)return;el.dataset.t=t;el.textContent=t;el.classList.toggle('bad',bad);
+    if(cloud==='off'&&!stored){const a=document.createElement('a');a.href='https://claude.ai/artifact/76KGG5ZceJvwyTLYBGM4L8';a.textContent='Ouvre la vraie page';el.append(' ',a,' connecté à ton compte Claude.')}});
+}
+function got(snap){
+  if(snap.metadata.fromCache)return; // copie non confirmée : on attend la vraie réponse
+  const R=new Map(snap.docs.map(d=>[d.id,d.data()]));
+  for(const[k,d]of R){
+    if(k!=='cfg'&&!/^\d{4}-\d\d-\d\d$/.test(k))continue;
+    if(!pend.has(k))put(k,d);
+    else if(!ready&&k!=='cfg'){const l=rec(k);put(k,{c:l.c??d.c,f:l.f||d.f,b:l.b||d.b,e:l.e??d.e,p:l.p??d.p})} // écrit avant la réponse : on complète sans rien écraser
+  }
+  if(!ready){ // notes gardées jusqu'ici dans le navigateur seulement
+    for(const k of new Set([...Object.keys(S.D),...Object.keys(S.L)]))if(!R.has(k))pend.add(k);
+    if(!R.has('cfg')&&JSON.stringify(S.R)!==START)pend.add('cfg');
+    ready=true;
+  }
+  if(cloud!=='err'||!pend.size)cloud='ok';
+  keep();view();fill();for(const i of[0,1,3,4])if($('r'+i)!==document.activeElement)$('r'+i).value=val(S.R[i]);
+  later(0);
+}
+async function connect(){
+  if(!window.claude?.use)return;
+  cloud='wait';say();const slow=setTimeout(()=>{if(!ready){cloud='err';say()}},10000);
+  try{
+    const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=db&&user&&await user.id();
+    if(!id){clearTimeout(slow);cloud='off';say();return}
+    col=db.collection('data/users/'+id);
+    col.onSnapshot(x=>{got(x);if(ready)clearTimeout(slow)},()=>{clearTimeout(slow);cloud='err';say()});
+  }catch{clearTimeout(slow);cloud='err';say()}
+}
+function view(){
+  const mo=MOIS[cur],[y,m]=mo,t=sum(mo),now=today(),L=days(mo);
+  $('mois').textContent=M[m][0].toUpperCase()+M[m].slice(1)+' '+y;$('prev').disabled=!cur;$('next').disabled=cur===MOIS.length-1;
+  $('now').textContent=eur(t.t);
+  const left=L.filter(k=>k>=now).reduce((a,k)=>a+amount(k),0);
+  $('sub').textContent=t.n?`pour ${nb(t.n)} au lycée`+(L.includes(now)?`, dont ${eur(left)} à venir`:''):'Aucun repas prévu ce mois-ci';
+  $('cal').innerHTML=J.map(j=>`<span>${j.slice(0,3)}</span>`).join('')+L.map((k,i)=>{const o=off(k),c=amount(k),w=wd(k),x=o?null:S.L[k],paid=x&&x.e!==null,q=paid?grade(x.e,c):'';
+    const txt=o?{fer:'🎉',vac:'🏖️',off:''}[o[0]]:paid?val(x.e).replace(',00',' €'):!empty(x)?'📝':c?val(c).replace(',00',' €'):'✕';
+    return`<button class="${o?o[0]:paid?q:c||!empty(x)?'':'off'}${k===now?' now-d':''}" data-k="${k}" aria-pressed="${k===sel}"${i?'':` style="grid-column:${w+1}"`} aria-label="${long(k)}${k===now?" (aujourd'hui)":''}, ${o?o[1]:paid?`payé ${eur(x.e)}, ${WORD[q]}`:c?`budget ${eur(c)}`:'pas de repas'}">${i+1}<small>${txt}</small></button>`}).join('');
+  const a=L[0],z=L[L.length-1];
+  $('info').innerHTML=VAC.filter(v=>v[0]<=z&&v[1]>=a).map(v=>`<li>🏖️ ${v[2]} : ${v[0]===v[1]?long(v[0]):`du ${long(v[0])} au ${long(v[1])}`}</li>`).join('')+L.filter(k=>FER[k]).map(k=>`<li>🎉 Férié : ${long(k)}, ${FER[k]}</li>`).join('');
+  const N=L.filter(k=>!off(k)&&!empty(S.L[k])).map(k=>({...S.L[k],c:amount(k)})),P=N.filter(x=>x.e!==null),Q=N.filter(x=>x.p!==null);
+  const spent=P.reduce((a,x)=>a+x.e,0),plan=P.reduce((a,x)=>a+x.c,0),gap=plan-spent;
+  $('bilan').innerHTML=N.length?`<div class="bil"><div><strong>${eur(spent)}</strong>dépensés en ${nb(P.length)}</div><div><strong>${Q.length?gram(Q.reduce((a,x)=>a+x.p,0)/Q.length):'–'}</strong>de protéines par midi en moyenne</div><div><strong>${P.filter(x=>x.e<=x.c).length}/${P.length}</strong>midis dans le budget</div></div>`+(P.length?`<p class="pill ${grade(spent,plan)}">${gap>=0?`${eur(gap)} économisés`:`${eur(-gap)} de trop`} sur les midis notés</p>`:''):'<p class="note" style="margin:0">Aucun midi noté ce mois-ci.</p>';
+  const T=MOIS.map(sum),mx=Math.max(1,...T.map(t=>t.t));
+  $('year').innerHTML=MOIS.map(([,m],i)=>`<button data-m="${i}"${i===cur?' aria-current="true"':''}><b>${M[m]}</b><i style="--w:${T[i].t/mx*100}%"></i><span>${eur(T[i].t)}</span></button>`).join('');
+  say();
+}
+function state(){ // couleur du midi ouvert, sans redessiner les champs
+  const el=$('st');if(!el)return;const x=S.L[sel],c=amount(sel);
+  if(!x||x.e===null){el.textContent='';el.className='pill';return}
+  const g=grade(x.e,c),d=c-x.e;el.className='pill '+g;
+  el.textContent=`${DOT[g]} ${WORD[g][0].toUpperCase()+WORD[g].slice(1)} : ${d>0?`il te reste ${eur(d)}`:d?`${eur(-d)} de trop`:'pile le montant prévu'}`;
+}
+function dayBox(){
+  const b=$('day');b.hidden=!sel;if(!sel)return;const o=off(sel);
+  if(o){b.innerHTML=`<b>${long(sel)}</b><p>${o[1]}</p>`;return}
+  b.innerHTML=`<b>${long(sel)}, midi</b><p>Note seulement ton repas du midi.</p>
+<label>🍽️ J'ai mangé<input id="l-f" type="text" maxlength="200" autocomplete="off" placeholder="Ex. : sandwich poulet, pomme"></label>
+<label>🥤 J'ai bu<input id="l-b" type="text" maxlength="200" autocomplete="off" placeholder="Ex. : eau"></label>
+<div class="two"><label>💶 J'ai payé (€)<input id="l-e" inputmode="decimal" autocomplete="off" placeholder="4,50"></label><label>💪 Protéines (g)<input id="l-p" inputmode="decimal" autocomplete="off" placeholder="30"></label></div>
+<p id="st" class="pill" role="status"></p><p class="sv"></p>
+<label for="dv">Budget de ce midi (€)</label><div class="acts" style="margin-top:4px"><input id="dv" inputmode="decimal" autocomplete="off" value="${val(amount(sel))}"><button data-x="no">✕ Pas de repas</button><button data-x="def"${sel in S.D?'':' hidden'}>↩️ Budget habituel</button><button data-x="clr"${empty(S.L[sel])?' hidden':''}>🗑️ Effacer mes notes</button><button data-x="und"${gone&&gone.k===sel?'':' hidden'}>↩️ Récupérer mes notes</button></div>`;
+  fill();
+}
+function fill(){ // remplit les champs du jour ouvert, sauf celui en cours de saisie
+  if(!$('l-f'))return;const x=S.L[sel]||{f:'',b:'',e:null,p:null},set=(i,v)=>{if($(i)!==document.activeElement)$(i).value=v};
+  set('l-f',x.f);set('l-b',x.b);set('l-e',x.e===null?'':val(x.e));set('l-p',x.p===null?'':String(x.p).replace('.',','));set('dv',val(amount(sel)));
+  btn('def',sel in S.D);btn('clr',!empty(S.L[sel]));state();say();
+}
+const btn=(x,on)=>document.querySelector(`[data-x=${x}]`).hidden=!on;
+const four=()=>$('four').innerHTML=[0,1,3,4].map(i=>`<label>${J[i][0].toUpperCase()+J[i].slice(1)}<input id="r${i}" data-r="${i}" inputmode="decimal" autocomplete="off" value="${val(S.R[i])}"></label>`).join('');
+const go=i=>{cur=Math.max(0,Math.min(MOIS.length-1,i));sel='';dayBox();view()};
+function typed(e,k,set){const c=cents(e.target.value),bad=!(c<=99900);e.target.setAttribute('aria-invalid',bad);if(!bad){set(c);save(k)}}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+$('year').onclick=e=>{const b=e.target.closest('[data-m]');if(b){go(+b.dataset.m);scrollTo(0,0)}};
+$('cal').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;sel=sel===k?'':k;dayBox();view();document.querySelector(`[data-k="${k}"]`).focus({preventScroll:true});if(sel)$('day').scrollIntoView({block:'nearest'})};
+$('day').oninput=e=>{
+  const t=e.target,id=t.id;
+  if(id==='dv'){typed(e,sel,c=>{S.D[sel]=c;btn('def',true)});state();return}
+  const x=S.L[sel]||{f:'',b:'',e:null,p:null},v=t.value;
+  if(id==='l-f')x.f=v;else if(id==='l-b')x.b=v;
+  else{
+    const s=v.trim().replace(/\s*g$/,''),n=!s?null:id==='l-e'?cents(s):/^\d{1,3}([.,]\d?)?$/.test(s)?+s.replace(',','.'):NaN;
+    const bad=n!==null&&!(n<=(id==='l-e'?99900:500));t.setAttribute('aria-invalid',bad);if(bad)return;
+    x[id==='l-e'?'e':'p']=n;
+  }
+  if(empty(x))delete S.L[sel];else S.L[sel]=x;
+  gone=null;btn('und',false);btn('clr',!empty(x));save(sel);state();
+};
+// ne pas redessiner ici : le clic en cours serait perdu
+$('day').onchange=e=>{const t=e.target,x=S.L[sel];if(t.id==='dv')t.value=val(amount(sel));else if(t.id==='l-e')t.value=x&&x.e!==null?val(x.e):'';else if(t.id==='l-p')t.value=x&&x.p!==null?String(x.p).replace('.',','):'';t.removeAttribute('aria-invalid')};
+$('day').onclick=e=>{const x=e.target.dataset.x;if(!x)return;
+  if(x==='no')S.D[sel]=0;if(x==='def')delete S.D[sel];
+  if(x==='clr'){gone={k:sel,v:S.L[sel]};delete S.L[sel]}
+  if(x==='und'&&gone){S.L[gone.k]=gone.v;gone=null}
+  save(sel);dayBox()};
+$('four').oninput=e=>typed(e,'cfg',c=>S.R[+e.target.dataset.r]=c);
+$('four').onchange=e=>{e.target.value=val(S.R[+e.target.dataset.r]);e.target.removeAttribute('aria-invalid')};
+$('copy').onclick=()=>{for(const i of[1,3,4])S.R[i]=S.R[0];save('cfg');four()};
+document.addEventListener('focusin',e=>{if(e.target.matches('[inputmode=decimal]'))e.target.select()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else view()});
+function start(d){
+  try{S=clean(JSON.parse(localStorage.getItem(KEY)))||S}catch{}
+  try{pend=new Set(JSON.parse(localStorage.getItem(PK))||[])}catch{}
+  if(d)S=clean(d.S||d.B)||S;
+  if(Array.isArray(d?.pend))pend=new Set(d.pend);
+  // ouvre le mois du prochain midi
+  const now=today(),n=MOIS.findIndex(mo=>days(mo).some(k=>k>=now&&!off(k)));
+  cur=d&&MOIS[d.mois]?d.mois:n<0?MOIS.length-1:n;
+  if(d&&/^\d{4}-\d\d-\d\d$/.test(d.sel))sel=d.sel;
+  four();save();dayBox();connect();
+}
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({S,mois:cur,sel,pend:[...pend]}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
