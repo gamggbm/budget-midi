@@ -3,6 +3,13 @@
 <title>Budget du midi</title>
 <meta name="claude:search" content="Site en français pour prévoir, mois par mois, le budget des repas du midi au lycée en zone B, de janvier à décembre 2027. Le calendrier marque les vacances scolaires et les jours fériés, ne compte pas le mercredi, et calcule le total du mois. On touche un jour pour noter ce qu'on a mangé et bu à midi, le prix payé et les protéines : le jour passe au vert, jaune, orange ou rouge selon le budget. Fond aubergine sombre, accent tomate, emojis. Calendrier de budget cantine.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budget midi">
+<meta name="theme-color" content="#ff7152">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#27122e;--up:#43244d;--ink:#fff4ea;--dim:#d3b9d6;--tom:#ff7152}
@@ -39,6 +46,8 @@ main h2{margin-top:36px}main h2:first-child{margin-top:0}
 #day .pill{color:var(--t)}#day .pill,.pill{border-radius:12px;padding:10px 14px;margin:12px 0 0;font-weight:600}.pill:empty{display:none}
 .sv{border-radius:12px;padding:10px 14px;margin:0 0 20px;background:var(--up);font-weight:600;font-size:15px}.sv.bad{background:#d42a33;color:#fff}.sv a{color:inherit}
 #day .sv{margin:12px 0 0;padding:0;background:none;color:var(--ink)}#day .sv.bad{background:#d42a33;padding:10px 14px;color:#fff}
+#app{background:var(--ink);color:#27122e;border-radius:16px;padding:16px;margin:0 0 20px}#app[hidden],#bk[hidden]{display:none}#app p{margin:6px 0 0}
+textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:#1c0b22;border:2px solid #7d5488;border-radius:12px;padding:10px;margin:10px 0}
 .key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:14px 0 0;font-size:14px;line-height:1.2;font-weight:600;text-align:center}.key span{background:var(--c);color:var(--t);padding:8px 2px;border-radius:8px}
 .bil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bil div{font-size:15px;color:var(--dim);line-height:1.25}.bil strong{display:block;font-size:clamp(21px,6.4vw,34px);color:var(--ink);white-space:nowrap}#day p{margin:4px 0 0;color:var(--dim)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#day button{background:#613a6d}
@@ -50,6 +59,7 @@ main h2{margin-top:36px}main h2:first-child{margin-top:0}
 </style></head><body>
 <header><div class="in"><div class="top"><button class="sq" id="prev" aria-label="Mois précédent">‹</button><h1 id="mois"></h1><button class="sq" id="next" aria-label="Mois suivant">›</button></div><div class="now" id="now"></div><p id="sub"></p></div></header>
 <main class="in">
+<div id="app" hidden><b>📱 Installe l'appli avant d'écrire tes repas</b><p>Touche le bouton Partager de Safari (le carré avec une flèche), puis « Sur l'écran d'accueil ». Ouvre ensuite toujours l'icône : ses notes sont séparées de celles de Safari.</p></div>
 <p class="sv" role="status"></p>
 <h2>🍽️ Mes midis au lycée</h2>
 <p class="note" style="margin:-6px 0 14px">Touche un jour pour noter ton repas du midi.</p>
@@ -65,6 +75,10 @@ main h2{margin-top:36px}main h2:first-child{margin-top:0}
 <h2>📅 Mon année 2027</h2>
 <div id="year"></div>
 <p class="note">Zone B, année 2027. À partir de septembre, change les jours si ton emploi du temps n'est plus le même. Le mercredi et le week-end ne comptent pas. Si ton lycée ferme un autre jour (examens, Vendredi saint en Alsace-Moselle), touche ce jour pour l'enlever.</p>
+<h2>🛟 Copie de secours</h2>
+<div class="acts"><button id="out">📤 Copier mes notes</button><button id="in">📥 Remettre mes notes</button></div>
+<div id="bk" hidden><textarea id="bt" rows="4" spellcheck="false" aria-label="Texte de sauvegarde"></textarea><button id="bgo" class="main">Remplacer mes notes actuelles</button></div>
+<p class="note" id="bm" role="status">Copie tes notes de temps en temps et colle-les dans l'appli Notes.</p>
 </main>
 <script>
 {
@@ -127,7 +141,7 @@ function say(){
   if(cloud==='wait')t='⏳ Connexion à ta sauvegarde…';
   else if(cloud==='err'){t="⚠️ Pas encore enregistré sur ton compte. Garde la page ouverte, je réessaie.";bad=true}
   else if(cloud==='ok')t=pend.size?'⏳ Enregistrement…':'✅ Enregistré sur ton compte Claude';
-  else if(stored)t='💾 Enregistré dans ce navigateur seulement';
+  else if(stored)t='✅ Enregistré sur cet appareil';
   else{t="🚫 Rien ne s'enregistre ici : c'est un simple aperçu.";bad=true}
   document.querySelectorAll('.sv').forEach(el=>{if(el.dataset.t===t)return;el.dataset.t=t;el.textContent=t;el.classList.toggle('bad',bad);
     if(cloud==='off'&&!stored){const a=document.createElement('a');a.href='https://claude.ai/artifact/76KGG5ZceJvwyTLYBGM4L8';a.textContent='Ouvre la vraie page';el.append(' ',a,' connecté à ton compte Claude.')}});
@@ -231,7 +245,17 @@ $('four').onchange=e=>{e.target.value=val(S.R[+e.target.dataset.r]);e.target.rem
 $('copy').onclick=()=>{for(const i of[1,3,4])S.R[i]=S.R[0];save('cfg');four()};
 document.addEventListener('focusin',e=>{if(e.target.matches('[inputmode=decimal]'))e.target.select()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else view()});
+$('out').onclick=async()=>{const t=JSON.stringify(S);$('bk').hidden=true;
+  try{await navigator.clipboard.writeText(t);$('bm').textContent="✅ Copié ! Colle ce texte dans l'appli Notes."}
+  catch{$('bk').hidden=false;$('bgo').hidden=true;$('bt').value=t;$('bt').select();$('bm').textContent='Copie le texte ci-dessus à la main.'}};
+$('in').onclick=()=>{$('bk').hidden=$('bgo').hidden=false;$('bt').value='';$('bt').focus();$('bm').textContent='Colle ici le texte copié. Il remplacera toutes tes notes actuelles.'};
+$('bgo').onclick=()=>{let x=null;try{x=clean(JSON.parse($('bt').value))}catch{}
+  if(!x){$('bm').textContent="⚠️ Ce texte n'est pas une sauvegarde complète. Rien n'a été changé.";return}
+  for(const o of[S,x])for(const k of[...Object.keys(o.D),...Object.keys(o.L)])pend.add(k);
+  S=x;save('cfg');four();dayBox();$('bk').hidden=true;$('bm').textContent='✅ Notes remises.'};
 function start(d){
+  $('app').hidden=!(navigator.standalone===false&&!window.claude);
+  navigator.storage?.persist?.().catch(()=>{});
   try{S=clean(JSON.parse(localStorage.getItem(KEY)))||S}catch{}
   try{pend=new Set(JSON.parse(localStorage.getItem(PK))||[])}catch{}
   if(d)S=clean(d.S||d.B)||S;
