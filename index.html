@@ -155,7 +155,9 @@ steak|🥩|Steak haché 15 %|a|19|139|140
 maq|🐟|Maquereau (boîte)|a|19||157
 baguette|🥖|Baguette (1 = 250 g)|v|9.3|24|59
 rill|🐷|Rillettes de porc|a|15|118|80
-cocaz|🥤|Coca Zéro (1 canette = 330 g)|v|0|18|32`.split('\n').map(l=>{const[k,e,n,v,p,c,i]=l.split('|');return[k,{e,n,v,p:+p,c:c?+c:null,i:i?+i:null}]}));
+cocaz|🥤|Coca Zéro (1 canette = 330 g)|v|0|18|32
+yop|🧃|Yop (yaourt à boire)|a|3|21|21
+yaourt|🍶|Yaourt nature (1 pot = 125 g)|a|4|11|16`.split('\n').map(l=>{const[k,e,n,v,p,c,i]=l.split('|');return[k,{e,n,v,p:+p,c:c?+c:null,i:i?+i:null}]}));
 const SHOP={c:'Carrefour',i:'Intermarché'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -313,11 +315,11 @@ Pâtes aux lentilles|pates 80,lent 70|Cuis les lentilles environ 25 min et les p
 Purée de pois cassés et œuf|pcasse 90,oeuf 55,pain 60|Cuis les pois cassés environ 40 min, écrase-les, ajoute 1 œuf dur.
 Tartines cacahuète et fromage blanc|pain 120,bcacah 30,fblanc 200|À préparer le matin, sans cuisson.
 Pois cassés et pain|pcasse 90,pain 60|Cuis les pois cassés environ 40 min avec des épices, mange avec le pain.
-Baguette rillettes|baguette 125,rill 50|Ouvre la baguette et tartine les rillettes, sans cuisson.|Coca Zéro (1 canette);cocaz 330`.split('\n').map(l=>{const[n,a,h,x]=l.split('|'),b=x?.split(';');return{n,a:parts2(a),h,fix:b&&{n:b[0],a:parts2(b[1])}}}); // fix : boisson imposée
+Baguette rillettes|baguette 125,rill 50|Ouvre la baguette et tartine les rillettes, sans cuisson.|Yop (250 g);yop 250`.split('\n').map(l=>{const[n,a,h,x]=l.split('|'),b=x?.split(';');return{n,a:parts2(a),h,fix:b&&{n:b[0],a:parts2(b[1])}}}); // fix : boisson imposée
 // Grosse faim : plus de féculents (l'énergie pour la prise de masse), environ 3 fois sur 4 si le budget suit
 const BIG={pates:1.4,lent:1.4,pcasse:1.4,pchic:1.4,pain:1.5,hrouge:1.5,baguette:2,rill:2},OFTEN=.75;
 const more=a=>a.map(([k,g])=>[k,BIG[k]?Math.round(g*BIG[k]/5)*5:g]);
-const SWEET=['skyr 150','fblanc 200','skyr 125','cacah 30',''].map(parts2),DRINK=[['Lait (250 ml) enrichi au lait en poudre','lait 250,laitp 15'],['Lait (300 ml)','lait 300'],['Lait (250 ml)','lait 250'],['Eau','']].map(([n,a])=>({n,a:parts2(a)}));
+const SWEET=['skyr 150','fblanc 200','yaourt 250','emm 30','cacah 30',''].map(parts2),DRINK=[['Yop (250 g)','yop 250'],['Eau','']].map(([n,a])=>({n,a:parts2(a)}));
 function parts2(a){return a?a.split(',').map(t=>{const i=t.lastIndexOf(' ');return[t.slice(0,i),+t.slice(i+1)]}):[]}
 let idea=null,seen=[],bud={}; // bud : budget donné à la roue, par jour ouvert
 const wheel=()=>bud[sel]??amount(sel);
@@ -330,7 +332,7 @@ function gen(){
       const a=[...base,...w,...b.a];if(!a.every(([k])=>F[k]&&price(F[k])!==null))continue;
       const o=a.map(([k,g])=>({k,n:F[k].e+' '+F[k].n,g,p:F[k].p,c:price(F[k])})),t=total(o);if(t.c<=max)C.push({d,b,o,t,big});
     }
-    if(C.length){const top=Math.max(...C.map(c=>c.t.p));all.push(rnd(C.filter(c=>c.t.p>=top-4)))} // le plus riche possible, avec un peu de variété
+    if(C.length){const top=Math.max(...C.map(c=>c.t.p));all.push(rnd(C.filter(c=>c.t.p>=top-8)))} // le plus riche possible, avec un peu de variété
   }return all};
   let all=list(Math.random()<OFTEN);
   if(all.length<4)all=[...all,...list(false).filter(c=>!all.some(o=>o.d===c.d))]; // petit budget : on complète en portions normales
