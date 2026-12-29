@@ -85,7 +85,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:#1c0b22
 <h2>🥚 Mes aliments</h2>
 <button id="tog" aria-expanded="false" aria-controls="list">Voir ma liste et mes prix</button>
 <div id="list" hidden>
-<p class="note">Pour 100 g. Prix trouvés par recherche web en décembre 2026, protéines estimées : corrige-les avec tes tickets et les étiquettes. Touche un aliment pour le modifier.</p>
+<p class="note">Pour 100 g. Prix relevés dans des extraits des sites Carrefour et Intermarché (décembre 2026), protéines estimées : corrige-les avec tes tickets et les étiquettes. Touche un aliment pour le modifier.</p>
 <input id="fq" type="search" placeholder="🔎 Chercher un aliment" aria-label="Chercher un aliment">
 <div class="seg" id="fc" role="group" aria-label="Catégorie"></div>
 <div class="seg" id="fs" role="group" aria-label="Trier par"></div>
@@ -152,7 +152,10 @@ jambon|🥓|Jambon|a|20|100|120
 dinde|🦃|Dinde|a|24|128|150
 sard|🐟|Sardines (boîte)|a|24|167|160
 steak|🥩|Steak haché 15 %|a|19|139|140
-maq|🐟|Maquereau (boîte)|a|19||157`.split('\n').map(l=>{const[k,e,n,v,p,c,i]=l.split('|');return[k,{e,n,v,p:+p,c:c?+c:null,i:i?+i:null}]}));
+maq|🐟|Maquereau (boîte)|a|19||157
+baguette|🥖|Baguette (1 = 250 g)|v|9.3|24|59
+rill|🐷|Rillettes de porc|a|15|118|80
+cocaz|🥤|Coca Zéro (1 canette = 330 g)|v|0|18|32`.split('\n').map(l=>{const[k,e,n,v,p,c,i]=l.split('|');return[k,{e,n,v,p:+p,c:c?+c:null,i:i?+i:null}]}));
 const SHOP={c:'Carrefour',i:'Intermarché'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -309,7 +312,11 @@ Pâtes tofu cacahuète|tofu 150,pates 90,bcacah 25|Fais dorer le tofu, mélange 
 Pâtes aux lentilles|pates 80,lent 70|Cuis les lentilles environ 25 min et les pâtes à part, mélange avec des épices. Se mange froid.
 Purée de pois cassés et œuf|pcasse 90,oeuf 55,pain 60|Cuis les pois cassés environ 40 min, écrase-les, ajoute 1 œuf dur.
 Tartines cacahuète et fromage blanc|pain 120,bcacah 30,fblanc 200|À préparer le matin, sans cuisson.
-Pois cassés et pain|pcasse 90,pain 60|Cuis les pois cassés environ 40 min avec des épices, mange avec le pain.`.split('\n').map(l=>{const[n,a,h]=l.split('|');return{n,a:parts2(a),h}});
+Pois cassés et pain|pcasse 90,pain 60|Cuis les pois cassés environ 40 min avec des épices, mange avec le pain.
+Baguette rillettes|baguette 125,rill 50|Ouvre la baguette et tartine les rillettes, sans cuisson.|Coca Zéro (1 canette);cocaz 330`.split('\n').map(l=>{const[n,a,h,x]=l.split('|'),b=x?.split(';');return{n,a:parts2(a),h,fix:b&&{n:b[0],a:parts2(b[1])}}}); // fix : boisson imposée
+// Grosse faim : plus de féculents (l'énergie pour la prise de masse), environ 3 fois sur 4 si le budget suit
+const BIG={pates:1.4,lent:1.4,pcasse:1.4,pchic:1.4,pain:1.5,hrouge:1.5,baguette:2,rill:2},OFTEN=.75;
+const more=a=>a.map(([k,g])=>[k,BIG[k]?Math.round(g*BIG[k]/5)*5:g]);
 const SWEET=['skyr 150','fblanc 200','skyr 125','cacah 30',''].map(parts2),DRINK=[['Lait (250 ml) enrichi au lait en poudre','lait 250,laitp 15'],['Lait (300 ml)','lait 300'],['Lait (250 ml)','lait 250'],['Eau','']].map(([n,a])=>({n,a:parts2(a)}));
 function parts2(a){return a?a.split(',').map(t=>{const i=t.lastIndexOf(' ');return[t.slice(0,i),+t.slice(i+1)]}):[]}
 let idea=null,seen=[],bud={}; // bud : budget donné à la roue, par jour ouvert
@@ -317,27 +324,29 @@ const wheel=()=>bud[sel]??amount(sel);
 const chips=()=>document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===wheel()));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function gen(){
-  const F=Object.fromEntries(foods().map(f=>[f.k,f])),max=wheel(),all=[];
-  for(const d of DISH){
-    const C=[];for(const w of SWEET)for(const b of DRINK){
-      const a=[...d.a,...w,...b.a];if(!a.every(([k])=>F[k]&&price(F[k])!==null))continue;
-      const o=a.map(([k,g])=>({k,n:F[k].e+' '+F[k].n,g,p:F[k].p,c:price(F[k])})),t=total(o);if(t.c<=max)C.push({d,b,o,t});
+  const F=Object.fromEntries(foods().map(f=>[f.k,f])),max=wheel();
+  const list=big=>{const all=[];for(const d of DISH){
+    const C=[],base=big?more(d.a):d.a;for(const w of d.fix?[[]]:SWEET)for(const b of d.fix?[d.fix]:DRINK){
+      const a=[...base,...w,...b.a];if(!a.every(([k])=>F[k]&&price(F[k])!==null))continue;
+      const o=a.map(([k,g])=>({k,n:F[k].e+' '+F[k].n,g,p:F[k].p,c:price(F[k])})),t=total(o);if(t.c<=max)C.push({d,b,o,t,big});
     }
     if(C.length){const top=Math.max(...C.map(c=>c.t.p));all.push(rnd(C.filter(c=>c.t.p>=top-4)))} // le plus riche possible, avec un peu de variété
-  }
+  }return all};
+  let all=list(Math.random()<OFTEN);
+  if(all.length<4)all=[...all,...list(false).filter(c=>!all.some(o=>o.d===c.d))]; // petit budget : on complète en portions normales
   const now=S.L[sel],same=idea&&idea.k===sel&&idea.n===now?.f; // toujours le repas proposé : on garde les notes d'avant lui
   const old=same?idea.old:now?JSON.parse(JSON.stringify(now)):null;
   if(!all.length){idea={...(same?idea:{}),k:sel,old,none:true,max};dayBox();return}
-  all.sort((a,b)=>b.t.p-a.t.p);let L=all.slice(0,9).filter(c=>!seen.includes(c.d.n));if(!L.length)L=all.slice(0,9);
+  all.sort((a,b)=>b.t.p-a.t.p);const pool=all.filter((c,i)=>i<9||c.d.fix);let L=pool.filter(c=>!seen.includes(c.d.n));if(!L.length)L=pool.filter(c=>c.d.n!==seen[seen.length-1]);if(!L.length)L=pool;
   const c=rnd(L);seen=[...seen,c.d.n].slice(-5);
   const x={...NIL,s:now?.s??null,f:c.d.n,b:c.b.n,e:c.t.c,p:c.t.p,a:c.o};S.L[sel]=x;gone=null;
-  idea={k:sel,old,n:c.d.n,h:c.d.h,b:c.b.n};save(sel);dayBox();
+  idea={k:sel,old,n:c.d.n,h:c.d.h,b:c.b.n,big:c.big};save(sel);dayBox();
 }
 function ungen(){if(!idea)return;if(idea.old)S.L[sel]=idea.old;else delete S.L[sel];idea=null;gone=null;save(sel);dayBox()}
 function card(){
   if(!idea||idea.k!==sel)return'';
   if(idea.none)return`<div id="idea" role="status">😕 Aucun repas complet à ${eur(idea.max)} ou moins avec ta liste. Donne un budget plus grand à la roue ou vérifie tes prix.${idea.n?'<div class="acts"><button data-x="ungen">↩️ Annuler le repas proposé</button></div>':''}</div>`;
-  return`<div id="idea" role="status"><b>${esc(idea.n)}</b><p>👨‍🍳 ${esc(idea.h)}</p><p>🥤 ${esc(idea.b)}</p><p>🍎 Ajoute un fruit ou des légumes (pas comptés). Garde ton repas au frais.</p><div class="acts"><button data-x="ungen">↩️ Annuler ce repas</button></div></div>`;
+  return`<div id="idea" role="status"><b>${esc(idea.n)}</b>${idea.big?'<p>😋 Grosse faim : portion XL. Garde le reste pour le goûter si c\'est trop.</p>':''}<p>👨‍🍳 ${esc(idea.h)}</p><p>🥤 ${esc(idea.b)}</p><p>🍎 Ajoute un fruit ou des légumes (pas comptés). Garde ton repas au frais.</p><div class="acts"><button data-x="ungen">↩️ Annuler ce repas</button></div></div>`;
 }
 let fcat='',fsort='r',fed=null,fund=null;
 function drawFoods(){
