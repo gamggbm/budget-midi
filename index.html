@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Budget du midi</title>
-<meta name="claude:search" content="Site en français pour prévoir, mois par mois, le budget des repas du midi au lycée en zone B, de janvier à décembre 2027. Le calendrier marque les vacances scolaires et les jours fériés, ne compte pas le mercredi, et calcule le total du mois. On touche un jour pour noter ce qu'on a mangé et bu à midi, le prix payé et les protéines : le jour passe au vert, jaune, orange ou rouge selon le budget. On y note aussi ses heures de sommeil, avec un objectif de 8 h. Fond aubergine sombre, accent tomate, emojis. Calendrier de budget cantine.">
+<meta name="claude:search" content="Site en français pour prévoir, mois par mois, le budget des repas du midi au lycée en zone B, de janvier à décembre 2027. Le calendrier marque les vacances scolaires et les jours fériés, ne compte pas le mercredi, et calcule le total du mois. On touche un jour pour noter ce qu'on a mangé et bu à midi, le prix payé et les protéines : le jour passe au vert, jaune, orange ou rouge selon le budget. On y note aussi ses heures de sommeil, avec un objectif de 8 h. Une liste d'aliments avec prix Carrefour et Intermarché calcule le prix et les protéines. Fond aubergine sombre, accent tomate, emojis. Calendrier de budget cantine.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
@@ -49,6 +49,12 @@ main h2{margin-top:36px}main h2:first-child{margin-top:0}
 #app{background:var(--ink);color:#27122e;border-radius:16px;padding:16px;margin:0 0 20px}#app[hidden],#bk[hidden]{display:none}#app p{margin:6px 0 0}
 textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:#1c0b22;border:2px solid #7d5488;border-radius:12px;padding:10px;margin:10px 0}
 .cal button{position:relative}.cal i{position:absolute;top:-4px;right:-3px;width:15px;height:15px;border-radius:50%;border:2px solid var(--bg)}
+.it{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0;border-top:1px solid #7d5488}.it div{flex:1 1 100%;line-height:1.25}.it small,#foods small{display:block;font-size:14px;color:var(--dim);font-weight:400}.it input{width:76px}.it [data-rm]{margin-left:auto}
+#day .sq{width:46px;padding:0}#day #add{background:var(--tom);color:#2a0d08;font-weight:800;border:0;margin-top:12px}
+.seg{display:flex;gap:6px;margin-top:10px}.seg button{flex:1;padding:8px 4px;font-size:15px}#day .seg [aria-pressed=true],.seg [aria-pressed=true]{background:var(--ink);color:#27122e}
+#list[hidden],#ff[hidden]{display:none}#list>input{width:100%;text-align:left;padding:8px 12px;font-weight:400;margin-top:10px}
+#foods{display:grid;margin-top:12px}#foods button{display:flex;align-items:center;gap:10px;text-align:left;background:none;border-radius:0;border-top:1px solid #59366a;padding:10px 0;font-weight:600}#foods button>span{flex:1}#foods strong{white-space:nowrap;color:#ffd84d}
+#ff{background:var(--up);border-radius:16px;padding:16px;margin-top:12px;scroll-margin:12px}#ff label{display:grid;gap:4px;font-weight:600;margin-top:12px}#ff input,#ff select{width:100%;font:inherit;color:inherit;min-height:48px;padding:8px 12px;text-align:left;border:2px solid #7d5488;border-radius:12px;background:#1c0b22}#ff button{background:#613a6d}#ff .main{background:var(--tom)}
 .key+.key{margin-top:8px}.lg{margin:14px 0 -8px;font-size:15px;color:var(--dim)}
 #day h3{font-size:18px;margin:20px 0 0;padding-top:16px;border-top:1px solid #7d5488}#day select{font:inherit;color:inherit;width:100%;min-height:48px;padding:8px 12px;border:2px solid #7d5488;border-radius:12px;background:#1c0b22}
 .key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:14px 0 0;font-size:14px;line-height:1.2;font-weight:600;text-align:center}.key span{background:var(--c);color:var(--t);padding:8px 2px;border-radius:8px}
@@ -75,6 +81,23 @@ textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:#1c0b22
 <ul id="info"></ul>
 <h2>📊 Mon bilan du mois</h2>
 <div id="bilan"></div>
+<h2>🥚 Mes aliments</h2>
+<button id="tog" aria-expanded="false" aria-controls="list">Voir ma liste et mes prix</button>
+<div id="list" hidden>
+<p class="note">Pour 100 g. Prix trouvés par recherche web en décembre 2026, protéines estimées : corrige-les avec tes tickets et les étiquettes. Touche un aliment pour le modifier.</p>
+<input id="fq" type="search" placeholder="🔎 Chercher un aliment" aria-label="Chercher un aliment">
+<div class="seg" id="fc" role="group" aria-label="Catégorie"></div>
+<div class="seg" id="fs" role="group" aria-label="Trier par"></div>
+<div class="acts"><button id="fnew" class="main">➕ Ajouter un aliment</button></div>
+<form id="ff" novalidate hidden><b id="ft"></b>
+<label>Nom<input id="f-n" maxlength="60" autocomplete="off"></label>
+<div class="two"><label>Emoji<input id="f-e" maxlength="8" autocomplete="off" placeholder="🍴"></label><label>Catégorie<select id="f-v"><option value="v">🌱 Végétal</option><option value="a">🍗 Animal</option></select></label></div>
+<label>Protéines (g pour 100 g)<input id="f-p" inputmode="decimal" autocomplete="off"></label>
+<div class="two"><label>Carrefour (€ / 100 g)<input id="f-c" inputmode="decimal" autocomplete="off"></label><label>Intermarché (€ / 100 g)<input id="f-i" inputmode="decimal" autocomplete="off"></label></div>
+<p class="note" style="margin-top:8px">Prix au kilo ÷ 10. Laisse vide si tu ne le connais pas.</p>
+<div class="acts"><button class="main">Enregistrer</button><button type="button" id="f-x">Fermer</button><button type="button" id="f-r">↩️ Valeurs de départ</button><button type="button" id="f-d">🗑️ Supprimer</button></div></form>
+<p class="note" id="fm" role="status"></p><div class="acts"><button id="f-u" hidden>↩️ Annuler</button></div>
+<div id="foods"></div></div>
 <h2>💶 Mon budget habituel par midi</h2>
 <div class="four" id="four"></div>
 <button id="copy">Même montant que lundi partout</button>
@@ -99,15 +122,49 @@ const parts=k=>k.split('-').map((n,i)=>i===1?n-1:+n);
 const wd=k=>{const[y,m,d]=parts(k);return(new Date(y,m,d).getDay()+6)%7};
 const long=k=>{const[,m,d]=parts(k);return`${J[wd(k)]} ${d===1?'1er':d} ${M[m]}`};
 const today=()=>{const d=new Date();return iso(d.getFullYear(),d.getMonth(),d.getDate())};
-// L : notes du jour, {f mangé, b bu, e centimes payés ou null, p grammes de protéines ou null, s minutes de sommeil de la nuit d'avant ou null}.
-const NIL={f:'',b:'',e:null,p:null,s:null};
+// L : notes du jour, {f mangé, b bu, e centimes payés ou null, p grammes de protéines ou null, s minutes de sommeil de la nuit d'avant ou null,
+// a aliments choisis : {k id, n nom, g grammes, p protéines et c centimes pour 100 g au moment du choix}}.
+// F : aliments ajoutés ou modifiés (null = supprimé). M : magasin, c Carrefour ou i Intermarché.
+const NIL={f:'',b:'',e:null,p:null,s:null,a:[]};
+// id | emoji | nom | catégorie | protéines g | Carrefour | Intermarché (centimes, pour 100 g)
+const BASE=Object.fromEntries(`pcasse|🫛|Pois cassés (sec)|v|23|16|25
+pates|🍝|Pâtes (sec)|v|12|14|16
+cacah|🥜|Cacahuètes|v|26|30|32
+avoine|🥣|Flocons d'avoine|v|13|16|17
+lent|🫘|Lentilles (sec)|v|25|31|32
+pchic|🫘|Pois chiches (sec)|v|20|36|
+soja|🌱|Soja texturé (sec)|v|50|91|
+pain|🍞|Pain de mie complet|v|9|21|25
+bcacah|🥜|Beurre de cacahuète|v|25|77|94
+hrouge|🥫|Haricots rouges (boîte)|v|8|27|32
+tofu|🧊|Tofu|v|13|65|80
+laitp|🥛|Lait en poudre écrémé|a|35|92|99
+emm|🧀|Emmental râpé|a|28|79|83
+fblanc|🥛|Fromage blanc|a|7.5|24|21
+lait|🥛|Lait demi-écrémé|a|3.3|10|11
+skyr|🥛|Skyr|a|10|31|42
+oeuf|🥚|Œufs (1 œuf ≈ 55 g)|a|12.5|47|39
+thon|🐟|Thon (boîte)|a|26|128|88
+colin|🐠|Colin surgelé|a|17|90|69
+poulet|🍗|Poulet (filet)|a|23|103|110
+jambon|🥓|Jambon|a|20|100|120
+dinde|🦃|Dinde|a|24|128|150
+sard|🐟|Sardines (boîte)|a|24|167|160
+steak|🥩|Steak haché 15 %|a|19|139|140
+maq|🐟|Maquereau (boîte)|a|19||157`.split('\n').map(l=>{const[k,e,n,v,p,c,i]=l.split('|');return[k,{e,n,v,p:+p,c:c?+c:null,i:i?+i:null}]}));
+const SHOP={c:'Carrefour',i:'Intermarché'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 // R : centimes habituels du lundi au dimanche. D : jours changés à la main.
-let S={R:[500,500,500,500,500,0,0],D:{},L:{}},cur=0,sel='',gone=null,stored=true;
+let S={R:[500,500,500,500,500,0,0],D:{},L:{},F:{},M:'c'},cur=0,sel='',gone=null,stored=true;
 const okc=c=>Number.isInteger(c)&&c>=0&&c<=99900,okR=a=>Array.isArray(a)&&a.length===7&&a.every(okc);
+const okp=p=>typeof p==='number'&&p>=0&&p<=100,nul=c=>okc(c)?c:null;
+const cleanA=a=>(Array.isArray(a)?a:[]).filter(o=>o&&typeof o.n==='string'&&okp(o.p)&&o.g>=0&&o.g<=5000).slice(0,30).map(o=>({k:String(o.k),n:o.n.slice(0,80),g:+o.g,p:o.p,c:nul(o.c)}));
+const cleanF=F=>Object.fromEntries(Object.entries(F&&typeof F==='object'?F:{}).filter(([k,x])=>x===null||(x&&typeof x.n==='string'&&okp(x.p))).map(([k,x])=>[k,x&&{e:String(x.e||'🍴').slice(0,8),n:x.n.slice(0,60),v:x.v==='a'?'a':'v',p:x.p,c:nul(x.c),i:nul(x.i)}]));
 function clean(d){
-  if(okR(d))return{R:d,D:{},L:{}}; // ancienne version : un montant par jour de semaine
+  if(okR(d))return{R:d,D:{},L:{},F:{},M:'c'}; // ancienne version : un montant par jour de semaine
   if(!d||!okR(d.R))return null;
-  return{R:d.R,D:Object.fromEntries(Object.entries(d.D||{}).filter(([k,c])=>/^\d{4}-\d\d-\d\d$/.test(k)&&okc(c))),L:Object.fromEntries(Object.entries(d.L||{}).filter(([k,x])=>/^\d{4}-\d\d-\d\d$/.test(k)&&x&&typeof x==='object').map(([k,x])=>[k,{f:String(x.f||'').slice(0,200),b:String(x.b||'').slice(0,200),e:okc(x.e)?x.e:null,p:typeof x.p==='number'&&x.p>=0&&x.p<=500?x.p:null,s:Number.isInteger(x.s)&&x.s>=0&&x.s<=1440?x.s:null}]))};
+  return{R:d.R,F:cleanF(d.F),M:d.M==='i'?'i':'c',D:Object.fromEntries(Object.entries(d.D||{}).filter(([k,c])=>/^\d{4}-\d\d-\d\d$/.test(k)&&okc(c))),L:Object.fromEntries(Object.entries(d.L||{}).filter(([k,x])=>/^\d{4}-\d\d-\d\d$/.test(k)&&x&&typeof x==='object').map(([k,x])=>[k,{f:String(x.f||'').slice(0,200),b:String(x.b||'').slice(0,200),e:okc(x.e)?x.e:null,p:typeof x.p==='number'&&x.p>=0&&x.p<=500?x.p:null,s:Number.isInteger(x.s)&&x.s>=0&&x.s<=1440?x.s:null,a:cleanA(x.a)}]))};
 }
 const eur=c=>(c/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',val=c=>(c/100).toFixed(2).replace('.',',');
 const cents=s=>{s=s.trim().replace(/\s*€$/,'');if(!s)return 0;return/^\d{1,3}([.,]\d{0,2})?$/.test(s)?Math.round(+s.replace(',','.')*100):NaN};
@@ -117,7 +174,7 @@ const amount=k=>off(k)?0:S.D[k]??S.R[wd(k)];
 const grade=(e,c)=>e<=c?'g':e<=c*1.1?'y':e<=c*1.25?'o':'r';
 const WORD={g:'budget respecté',y:'léger dépassement',o:'dépassement moyen',r:'gros dépassement'},DOT={g:'🟢',y:'🟡',o:'🟠',r:'🔴'};
 const gram=p=>p.toLocaleString('fr-FR',{maximumFractionDigits:1})+' g';
-const noMeal=x=>!x||(!x.f.trim()&&!x.b.trim()&&x.e===null&&x.p===null),empty=x=>noMeal(x)&&(!x||x.s===null);
+const noMeal=x=>!x||(!x.f.trim()&&!x.b.trim()&&x.e===null&&x.p===null&&!x.a.length),empty=x=>noMeal(x)&&(!x||x.s===null);
 // Sommeil : objectif 8 h
 const sleep=m=>m>=480?'g':m>=420?'y':m>=360?'o':'r',hm=m=>`${Math.floor(m/60)} h${m%60?' '+String(m%60).padStart(2,'0'):''}`;
 const REST={g:'objectif atteint',y:'un peu court',o:'trop court',r:'beaucoup trop court'};
@@ -128,14 +185,14 @@ const nb=n=>`${n} midi${n>1?'s':''}`;
 // pend : éléments modifiés pas encore confirmés. cloud : off, wait, ok ou err.
 const PK=KEY+'-attente',START=JSON.stringify([500,500,500,500,500,0,0]);
 let pend=new Set(),col=null,ready=false,busy=false,cloud='off',tick=0;
-const rec=k=>k==='cfg'?{R:S.R}:{c:S.D[k]??null,...(S.L[k]||{...NIL})};
+const rec=k=>k==='cfg'?{R:S.R,F:S.F,M:S.M}:{c:S.D[k]??null,...(S.L[k]||{...NIL})};
 function put(k,d){
-  if(k==='cfg'){if(okR(d.R))S.R=[...d.R];return}
+  if(k==='cfg'){const x=clean({R:d.R,F:d.F,M:d.M});if(x){S.R=[...x.R];S.F=x.F;S.M=x.M}return}
   const x=clean({R:S.R,D:{[k]:d.c},L:{[k]:d}});if(k in x.D)S.D[k]=x.D[k];else delete S.D[k];
   if(empty(x.L[k]))delete S.L[k];else S.L[k]=x.L[k];
 }
 function keep(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(PK,JSON.stringify([...pend]));stored=true}catch{stored=false}}
-function save(k){if(k)pend.add(k);keep();view();if(k==='cfg')fill();later(600)}
+function save(k){if(k)pend.add(k);keep();view();if(k==='cfg'){fill();items()}later(600)}
 function later(ms){clearTimeout(tick);tick=setTimeout(flush,ms)}
 async function flush(){
   if(!ready||busy||!pend.size)return;busy=true;let wait=0;
@@ -162,15 +219,15 @@ function got(snap){
   for(const[k,d]of R){
     if(k!=='cfg'&&!/^\d{4}-\d\d-\d\d$/.test(k))continue;
     if(!pend.has(k))put(k,d);
-    else if(!ready&&k!=='cfg'){const l=rec(k);put(k,{c:l.c??d.c,f:l.f||d.f,b:l.b||d.b,e:l.e??d.e,p:l.p??d.p,s:l.s??d.s})} // écrit avant la réponse : on complète sans rien écraser
+    else if(!ready&&k!=='cfg'){const l=rec(k);put(k,{c:l.c??d.c,f:l.f||d.f,b:l.b||d.b,e:l.e??d.e,p:l.p??d.p,s:l.s??d.s,a:l.a.length?l.a:d.a})} // écrit avant la réponse : on complète sans rien écraser
   }
   if(!ready){ // notes gardées jusqu'ici dans le navigateur seulement
     for(const k of new Set([...Object.keys(S.D),...Object.keys(S.L)]))if(!R.has(k))pend.add(k);
-    if(!R.has('cfg')&&JSON.stringify(S.R)!==START)pend.add('cfg');
+    if(!R.has('cfg')&&(JSON.stringify(S.R)!==START||Object.keys(S.F).length||S.M!=='c'))pend.add('cfg');
     ready=true;
   }
   if(cloud!=='err'||!pend.size)cloud='ok';
-  keep();view();fill();for(const i of[0,1,3,4])if($('r'+i)!==document.activeElement)$('r'+i).value=val(S.R[i]);
+  keep();view();fill();if(!$('list').hidden)drawFoods();for(const i of[0,1,3,4])if($('r'+i)!==document.activeElement)$('r'+i).value=val(S.R[i]);
   later(0);
 }
 async function connect(){
@@ -211,13 +268,52 @@ function state(){ // couleur du midi ouvert, sans redessiner les champs
   const g=grade(x.e,c),d=c-x.e;el.className='pill '+g;
   el.textContent=`${DOT[g]} ${WORD[g][0].toUpperCase()+WORD[g].slice(1)} : ${d>0?`il te reste ${eur(d)}`:d?`${eur(-d)} de trop`:'pile le montant prévu'}`;
 }
+// Aliments
+const foods=()=>Object.entries({...BASE,...S.F}).filter(([,x])=>x).map(([k,x])=>({k,...x}));
+const price=x=>x[S.M]??x[S.M==='c'?'i':'c'];
+const best=x=>x.c===null?x.i:x.i===null?x.c:Math.min(x.c,x.i);
+const total=a=>({c:Math.round(a.reduce((t,o)=>t+(o.c||0)*o.g/100,0)),p:Math.min(500,Math.round(a.reduce((t,o)=>t+o.p*o.g/100,0)*10)/10)});
+const line=o=>`${gram(o.p*o.g/100)} de protéines, ${o.c===null?'prix inconnu':eur(Math.round(o.c*o.g/100))}`;
+const day=()=>S.L[sel]||{...NIL};
+function setA(a){ // prix et protéines suivent le calcul, sauf si tu les as écrits toi-même
+  const x=day(),o=total(x.a),n=total(a),had=x.a.length;
+  if(x.e===null&&!had||had&&x.e===o.c)x.e=a.length?n.c:null;
+  if(x.p===null&&!had||had&&x.p===o.p)x.p=a.length?n.p:null;
+  x.a=a;if(empty(x))delete S.L[sel];else S.L[sel]=x;gone=null;save(sel);fill();
+}
+const seg=(id,o,v)=>$(id).innerHTML=o.map(([a,b])=>`<button type="button" data-v="${a}" aria-pressed="${a===v}">${b}</button>`).join('');
+function items(){
+  if(!$('it'))return;const x=day(),opt=v=>foods().filter(o=>o.v===v).sort((a,b)=>a.n.localeCompare(b.n,'fr')).map(o=>`<option value="${esc(o.k)}">${esc(o.e+' '+o.n)}</option>`).join('');
+  seg('shop',[['c','🛒 Carrefour'],['i','🛒 Intermarché']],S.M);
+  $('add').innerHTML=`<option value="">➕ Ajouter un aliment</option><optgroup label="Végétal">${opt('v')}</optgroup><optgroup label="Animal">${opt('a')}</optgroup>`;
+  $('it').innerHTML=x.a.map((o,i)=>`<div class="it"><div>${esc(o.n)}<small>${line(o)}</small></div><button class="sq" data-st="-10" data-i="${i}" aria-label="Moins 10 g : ${esc(o.n)}">−</button><input data-g="${i}" inputmode="decimal" autocomplete="off" value="${String(o.g).replace('.',',')}" aria-label="Grammes : ${esc(o.n)}"><span>g</span><button class="sq" data-st="10" data-i="${i}" aria-label="Plus 10 g : ${esc(o.n)}">+</button><button class="sq" data-rm="${i}" aria-label="Retirer : ${esc(o.n)}">✕</button></div>`).join('');
+}
+function grams(i,g){setA(day().a.map((o,j)=>j===i?{...o,g}:o));const el=document.querySelectorAll('#it small')[i];if(el)el.textContent=line(day().a[i])}
+let fcat='',fsort='r',fed=null,fund=null;
+function drawFoods(){
+  seg('fc',[['','Tous'],['v','🌱 Végétal'],['a','🍗 Animal']],fcat);seg('fs',[['r','Par euro'],['p','Protéines'],['c','Prix']],fsort);
+  const w=norm($('fq').value).split(/\s+/).filter(Boolean),q=x=>best(x)?x.p*100/best(x):0,by={r:(a,b)=>q(b)-q(a),p:(a,b)=>b.p-a.p,c:(a,b)=>(best(a)??1e9)-(best(b)??1e9)}[fsort];
+  const pr=c=>c===null?'?':eur(c);
+  $('foods').innerHTML=foods().filter(x=>(!fcat||x.v===fcat)&&w.every(t=>norm(x.n).includes(t))).sort(by).map(x=>`<button data-f="${esc(x.k)}"><span>${esc(x.e+' '+x.n)}${S.F[x.k]?' ✏️':''}<small>Carrefour ${pr(x.c)}, Intermarché ${pr(x.i)}</small></span><span style="flex:none;text-align:right">${gram(x.p)}<strong style="display:block">${best(x)?Math.round(q(x))+' g/€':''}</strong></span></button>`).join('')||'<p class="note">Aucun aliment trouvé. Tu peux l\'ajouter juste au-dessus.</p>';
+}
+function editFood(k){
+  const x=k?foods().find(o=>o.k===k):null,n=c=>c===null?'':val(c);fed=x?k:null;$('ff').hidden=false;
+  $('ft').textContent=x?"Modifier l'aliment":'Nouvel aliment';$('f-n').value=x?x.n:'';$('f-e').value=x?x.e:'';$('f-v').value=x?x.v:'v';$('f-p').value=x?String(x.p).replace('.',','):'';$('f-c').value=x?n(x.c):'';$('f-i').value=x?n(x.i):'';
+  $('f-d').hidden=!x;$('f-r').hidden=!(x&&BASE[k]&&S.F[k]);$('fm').textContent='';$('ff').querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));$('ff').scrollIntoView({block:'nearest'});
+}
+function setFood(k,v,msg){ // v : valeurs, null = supprimé, undefined = valeurs de départ
+  fund={k,had:k in S.F,v:S.F[k]};if(v===undefined||v===null&&!BASE[k])delete S.F[k];else S.F[k]=v;
+  $('ff').hidden=true;$('fm').textContent=msg;$('f-u').hidden=false;save('cfg');drawFoods();
+}
 function dayBox(){
   const b=$('day');b.hidden=!sel;if(!sel)return;const o=off(sel);
   const nuit=`<h3>😴 Mon sommeil</h3><label>J'ai dormi, la nuit d'avant<select id="l-s"><option value="">À remplir</option>${Array.from({length:57},(_,i)=>`<option value="${i*15}">${hm(i*15)}</option>`).join('')}</select></label><p id="sz" class="pill" role="status"></p>`;
   const fin=`<p class="sv"></p><div class="acts"><button data-x="clr">🗑️ Effacer mes notes</button><button data-x="und">↩️ Récupérer mes notes</button></div>`;
   if(o){b.innerHTML=`<b>${long(sel)}</b><p>${o[1]}</p>${nuit}${fin}`;fill();return}
   b.innerHTML=`<b>${long(sel)}</b><h3>🍽️ Mon repas du midi</h3>
-<label>🍽️ J'ai mangé<input id="l-f" type="text" maxlength="200" autocomplete="off" placeholder="Ex. : sandwich poulet, pomme"></label>
+<div class="seg" id="shop" role="group" aria-label="Magasin"></div>
+<select id="add" aria-label="Ajouter un aliment"></select><div id="it"></div><button data-x="calc" hidden></button>
+<label>🍽️ J'ai mangé (en mots)<input id="l-f" type="text" maxlength="200" autocomplete="off" placeholder="Ex. : sandwich poulet, pomme"></label>
 <label>🥤 J'ai bu<input id="l-b" type="text" maxlength="200" autocomplete="off" placeholder="Ex. : eau"></label>
 <div class="two"><label>💶 J'ai payé (€)<input id="l-e" inputmode="decimal" autocomplete="off" placeholder="4,50"></label><label>💪 Protéines (g)<input id="l-p" inputmode="decimal" autocomplete="off" placeholder="30"></label></div>
 <p id="st" class="pill" role="status"></p>
@@ -227,7 +323,8 @@ function dayBox(){
 function fill(){ // remplit les champs du jour ouvert, sauf celui en cours de saisie
   if(!sel)return;const x=S.L[sel]||{...NIL},set=(i,v)=>{if($(i)&&$(i)!==document.activeElement)$(i).value=v};
   set('l-f',x.f);set('l-b',x.b);set('l-e',x.e===null?'':val(x.e));set('l-p',x.p===null?'':String(x.p).replace('.',','));set('dv',val(amount(sel)));set('l-s',x.s===null?'':String(x.s));
-  btn('def',sel in S.D);btn('clr',!empty(S.L[sel]));btn('und',gone?.k===sel);state();say();
+  const T=total(x.a),dif=x.a.length>0&&(x.e!==T.c||x.p!==T.p),cb=document.querySelector('[data-x=calc]');if(cb){cb.hidden=!dif;cb.textContent=`🧮 Remettre le calcul : ${eur(T.c)}, ${gram(T.p)}`}
+  if($('it')&&!$('it').contains(document.activeElement))items();btn('def',sel in S.D);btn('clr',!empty(S.L[sel]));btn('und',gone?.k===sel);state();say();
 }
 const btn=(x,on)=>{const b=document.querySelector(`[data-x=${x}]`);if(b)b.hidden=!on};
 const four=()=>$('four').innerHTML=[0,1,3,4].map(i=>`<label>${J[i][0].toUpperCase()+J[i].slice(1)}<input id="r${i}" data-r="${i}" inputmode="decimal" autocomplete="off" value="${val(S.R[i])}"></label>`).join('');
@@ -238,6 +335,8 @@ $('year').onclick=e=>{const b=e.target.closest('[data-m]');if(b){go(+b.dataset.m
 $('cal').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;sel=sel===k?'':k;dayBox();view();document.querySelector(`[data-k="${k}"]`).focus({preventScroll:true});if(sel)$('day').scrollIntoView({block:'nearest'})};
 $('day').oninput=e=>{
   const t=e.target,id=t.id;
+  if(id==='add')return;
+  if(t.dataset.g){const v=t.value.trim(),g=!v?0:/^\d{1,4}([.,]\d?)?$/.test(v)?+v.replace(',','.'):NaN,bad=!(g<=5000);t.setAttribute('aria-invalid',bad);if(!bad)grams(+t.dataset.g,g);return}
   if(id==='dv'){typed(e,sel,c=>{S.D[sel]=c;btn('def',true)});state();return}
   const x=S.L[sel]||{...NIL},v=t.value;
   if(id==='l-f')x.f=v;else if(id==='l-b')x.b=v;else if(id==='l-s')x.s=v===''?null:+v;
@@ -250,8 +349,16 @@ $('day').oninput=e=>{
   gone=null;btn('und',false);btn('clr',!empty(x));save(sel);state();
 };
 // ne pas redessiner ici : le clic en cours serait perdu
-$('day').onchange=e=>{const t=e.target,x=S.L[sel];if(t.id==='dv')t.value=val(amount(sel));else if(t.id==='l-e')t.value=x&&x.e!==null?val(x.e):'';else if(t.id==='l-p')t.value=x&&x.p!==null?String(x.p).replace('.',','):'';t.removeAttribute('aria-invalid')};
-$('day').onclick=e=>{const x=e.target.dataset.x;if(!x)return;
+$('day').onchange=e=>{const t=e.target,x=S.L[sel];
+  if(t.id==='add'){const f=foods().find(o=>o.k===t.value);if(f&&day().a.length<30){t.blur();setA([...day().a,{k:f.k,n:f.e+' '+f.n,g:f.k==='oeuf'?110:100,p:f.p,c:price(f)}]);items()}return}
+  if(t.dataset.g){t.value=String(day().a[+t.dataset.g]?.g??0).replace('.',',');t.removeAttribute('aria-invalid');return}
+  if(t.id==='dv')t.value=val(amount(sel));else if(t.id==='l-e')t.value=x&&x.e!==null?val(x.e):'';else if(t.id==='l-p')t.value=x&&x.p!==null?String(x.p).replace('.',','):'';t.removeAttribute('aria-invalid')};
+$('day').onclick=e=>{const h=e.target.dataset,x=h.x;
+  if(h.st){const i=+h.i,g=Math.min(5000,Math.max(0,day().a[i].g+ +h.st));grams(i,g);document.querySelector(`[data-g="${i}"]`).value=String(g).replace('.',',');return}
+  if(h.rm){setA(day().a.filter((_,i)=>i!==+h.rm));items();return}
+  if(h.v&&e.target.closest('#shop')){S.M=h.v;save('cfg');const F=foods();if(day().a.length)setA(day().a.map(o=>{const f=F.find(y=>y.k===o.k);return f?{...o,c:price(f)}:o}));items();return}
+  if(!x)return;
+  if(x==='calc'){const y=day(),T=total(y.a);y.e=T.c;y.p=T.p}
   if(x==='no')S.D[sel]=0;if(x==='def')delete S.D[sel];
   if(x==='clr'){gone={k:sel,v:S.L[sel]};delete S.L[sel]}
   if(x==='und'&&gone){S.L[gone.k]=gone.v;gone=null}
@@ -261,6 +368,22 @@ $('four').onchange=e=>{e.target.value=val(S.R[+e.target.dataset.r]);e.target.rem
 $('copy').onclick=()=>{for(const i of[1,3,4])S.R[i]=S.R[0];save('cfg');four()};
 document.addEventListener('focusin',e=>{if(e.target.matches('[inputmode=decimal]'))e.target.select()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else view()});
+$('tog').onclick=()=>{const h=$('list').hidden=!$('list').hidden;$('tog').setAttribute('aria-expanded',!h);$('tog').textContent=h?'Voir ma liste et mes prix':'Cacher ma liste';if(!h)drawFoods()};
+$('fq').oninput=drawFoods;
+$('fc').onclick=e=>{const v=e.target.dataset.v;if(v!==undefined){fcat=v;drawFoods()}};
+$('fs').onclick=e=>{const v=e.target.dataset.v;if(v){fsort=v;drawFoods()}};
+$('foods').onclick=e=>{const b=e.target.closest('[data-f]');if(b)editFood(b.dataset.f)};
+$('fnew').onclick=()=>editFood();
+$('f-x').onclick=()=>$('ff').hidden=true;
+$('f-d').onclick=()=>setFood(fed,null,'Aliment supprimé de ta liste.');
+$('f-r').onclick=()=>setFood(fed,undefined,'Valeurs de départ remises.');
+$('f-u').onclick=()=>{if(fund){if(fund.had)S.F[fund.k]=fund.v;else delete S.F[fund.k];fund=null;save('cfg');drawFoods();$('fm').textContent='Annulé.'}$('f-u').hidden=true};
+$('ff').onsubmit=e=>{e.preventDefault();
+  const n=$('f-n').value.trim(),p=+($('f-p').value.trim().replace(',','.')||NaN),c=$('f-c').value.trim()?cents($('f-c').value):null,i=$('f-i').value.trim()?cents($('f-i').value):null;
+  const bad=[['f-n',!n],['f-p',!(p>=0&&p<=100)],['f-c',c!==null&&!okc(c)||c===null&&i===null],['f-i',i!==null&&!okc(i)]];
+  for(const[k,b]of bad)$(k).setAttribute('aria-invalid',b);const f=bad.find(b=>b[1]);
+  if(f){$('fm').textContent={'f-n':'⚠️ Donne un nom.','f-p':'⚠️ Les protéines doivent être entre 0 et 100 g.','f-c':'⚠️ Mets au moins un prix, par exemple 0,31.','f-i':'⚠️ Vérifie le prix Intermarché, par exemple 0,31.'}[f[0]];$(f[0]).focus();return}
+  setFood(fed||'p'+Date.now().toString(36),{e:$('f-e').value.trim()||'🍴',n,v:$('f-v').value,p,c,i},'✅ Enregistré.');};
 $('out').onclick=async()=>{const t=JSON.stringify(S);$('bk').hidden=true;
   try{await navigator.clipboard.writeText(t);$('bm').textContent="✅ Copié ! Colle ce texte dans l'appli Notes."}
   catch{$('bk').hidden=false;$('bgo').hidden=true;$('bt').value=t;$('bt').select();$('bm').textContent='Copie le texte ci-dessus à la main.'}};
@@ -268,7 +391,7 @@ $('in').onclick=()=>{$('bk').hidden=$('bgo').hidden=false;$('bt').value='';$('bt
 $('bgo').onclick=()=>{let x=null;try{x=clean(JSON.parse($('bt').value))}catch{}
   if(!x){$('bm').textContent="⚠️ Ce texte n'est pas une sauvegarde complète. Rien n'a été changé.";return}
   for(const o of[S,x])for(const k of[...Object.keys(o.D),...Object.keys(o.L)])pend.add(k);
-  S=x;save('cfg');four();dayBox();$('bk').hidden=true;$('bm').textContent='✅ Notes remises.'};
+  S=x;save('cfg');four();if(!$('list').hidden)drawFoods();dayBox();$('bk').hidden=true;$('bm').textContent='✅ Notes remises.'};
 function start(d){
   $('app').hidden=!(navigator.standalone===false&&!window.claude);
   navigator.storage?.persist?.().catch(()=>{});
