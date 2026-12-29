@@ -92,7 +92,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:#1c0b22
 <div class="acts"><button id="fnew" class="main">➕ Ajouter un aliment</button></div>
 <form id="ff" novalidate hidden><b id="ft"></b>
 <label>Nom<input id="f-n" maxlength="60" autocomplete="off"></label>
-<div class="two"><label>Emoji<input id="f-e" maxlength="8" autocomplete="off" placeholder="🍴"></label><label>Catégorie<select id="f-v"><option value="v">🌱 Végétal</option><option value="a">🍗 Animal</option></select></label></div>
+<div class="two"><label>Emoji<input id="f-e" maxlength="8" autocomplete="off" placeholder="🍴"></label><label>Catégorie<select id="f-v"><option value="v">🌱 Végétal</option><option value="a">🍗 Animal</option><option value="r">🥪 Prêt à manger</option></select></label></div>
 <label>Protéines (g pour 100 g)<input id="f-p" inputmode="decimal" autocomplete="off"></label>
 <div class="two"><label>Carrefour : prix du paquet (€)<input id="f-c" inputmode="decimal" autocomplete="off"></label><label>Carrefour : poids du paquet (g)<input id="f-gc" inputmode="decimal" autocomplete="off"></label></div>
 <div class="two"><label>Intermarché : prix du paquet (€)<input id="f-i" inputmode="decimal" autocomplete="off"></label><label>Intermarché : poids du paquet (g)<input id="f-gi" inputmode="decimal" autocomplete="off"></label></div>
@@ -154,26 +154,32 @@ dinde|🦃|Dinde|a|24|720:918|240:360
 sard|🐟|Sardines (boîte)|a|24|95:159|110:176
 steak|🥩|Steak haché 15 %|a|19|800:1109:10 steaks|250:349:2 steaks
 maq|🐟|Maquereau (boîte)|a|19||169:265
-baguette|🥖|Baguette (1 = 250 g)|v|9.3|250:59:1 baguette|250:148:1 baguette
 rill|🐷|Rillettes de porc|a|15|220:259|220:175
-cocaz|🥤|Coca Zéro (1 canette = 330 g)|v|0|1980:352:6 canettes|330:105:1 canette
-yop|🧃|Yop (yaourt à boire)|a|3|825:175|825:174
-yaourt|🍶|Yaourt nature (1 pot = 125 g)|a|4|2000:229:16 pots|2000:312:16 pots`.split('\n').map(l=>{const[k,e,n,v,p,c,i]=l.split('|'),[gc,pc,lc]=c.split(':'),[gi,pi,li]=i.split(':');return[k,{e,n,v,p:+p,c:pc?+pc:null,gc:+gc||100,lc,i:pi?+pi:null,gi:+gi||100,li}]}));
+baguette|🥖|Baguette|r|9.3|250:59:1 baguette|250:148:1 baguette
+sandpc|🥪|Sandwich poulet crudités (Bon Appétit)|r|9.1|230:185|
+sandje|🥪|Club jambon emmental (Sodebo)|r|10|230:219|
+sandpm|🥪|Club poulet rôti mayo (Sodebo)|r|9.3|230:199|
+sandpo|🥪|Méga sandwich poulet œuf (Sodebo)|r|8.6||270:171
+sandto|🥪|Méga sandwich thon œuf (Sodebo)|r|9||270:184
+sandth|🥪|Sandwich thon (Monique Ranou)|r|10||145:138
+sandro|🥪|Club rosette (Sodebo)|r|11||125:175
+yop|🧃|Yop (bouteille)|r|3|825:175|825:174
+cocaz|🥤|Coca Zéro (canette)|r|0||330:105:1 canette`.split('\n').map(l=>{const[k,e,n,v,p,c,i]=l.split('|'),[gc,pc,lc]=c.split(':'),[gi,pi,li]=i.split(':');return[k,{e,n,v,p:+p,c:pc?+pc:null,gc:+gc||100,lc,i:pi?+pi:null,gi:+gi||100,li}]}));
 const SHOP={c:'Carrefour',i:'Intermarché'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 // R : centimes habituels du lundi au dimanche. D : jours changés à la main.
-let S={R:[500,500,500,500,500,0,0],D:{},L:{},F:{},M:'c'},cur=0,sel='',gone=null,stored=true;
+let S={R:[500,500,500,500,500,0,0],D:{},L:{},F:{},M:'c',W:'a'},cur=0,sel='',gone=null,stored=true;
 const okc=c=>Number.isInteger(c)&&c>=0&&c<=99900,okR=a=>Array.isArray(a)&&a.length===7&&a.every(okc);
 const okp=p=>typeof p==='number'&&p>=0&&p<=100,nul=c=>okc(c)?c:null;
-const cleanA=a=>(Array.isArray(a)?a:[]).filter(o=>o&&typeof o.n==='string'&&okp(o.p)&&o.g>=0&&o.g<=5000).slice(0,30).map(o=>({k:String(o.k),n:o.n.slice(0,80),g:+o.g,p:o.p,c:typeof o.c==='number'&&o.c>=0&&o.c<=1e6?o.c:null}));
+const cleanA=a=>(Array.isArray(a)?a:[]).filter(o=>o&&typeof o.n==='string'&&okp(o.p)&&o.g>=0&&o.g<=5000).slice(0,30).map(o=>({k:String(o.k),n:o.n.slice(0,80),g:+o.g,p:o.p,c:typeof o.c==='number'&&o.c>=0&&o.c<=1e6?o.c:null,...(okc(o.w)&&okg(o.q)?{w:o.w,q:o.q}:{})}));
 // gc et gi : poids du paquet. Les anciens prix enregistrés étaient pour 100 g, d'où 100 par défaut.
 const okg=g=>g>0&&g<=20000,wt=g=>okg(g)?+g:100;
-const cleanF=F=>Object.fromEntries(Object.entries(F&&typeof F==='object'?F:{}).filter(([k,x])=>x===null||(x&&typeof x.n==='string'&&okp(x.p))).map(([k,x])=>[k,x&&{e:String(x.e||'🍴').slice(0,8),n:x.n.slice(0,60),v:x.v==='a'?'a':'v',p:x.p,c:nul(x.c),gc:wt(x.gc),i:nul(x.i),gi:wt(x.gi)}]));
+const cleanF=F=>Object.fromEntries(Object.entries(F&&typeof F==='object'?F:{}).filter(([k,x])=>x===null||(x&&typeof x.n==='string'&&okp(x.p))).map(([k,x])=>[k,x&&{e:String(x.e||'🍴').slice(0,8),n:x.n.slice(0,60),v:'ar'.includes(x.v||'-')?x.v:'v',p:x.p,c:nul(x.c),gc:wt(x.gc),i:nul(x.i),gi:wt(x.gi)}]));
 function clean(d){
-  if(okR(d))return{R:d,D:{},L:{},F:{},M:'c'}; // ancienne version : un montant par jour de semaine
+  if(okR(d))return{R:d,D:{},L:{},F:{},M:'c',W:'a'}; // ancienne version : un montant par jour de semaine
   if(!d||!okR(d.R))return null;
-  return{R:d.R,F:cleanF(d.F),M:d.M==='i'?'i':'c',D:Object.fromEntries(Object.entries(d.D||{}).filter(([k,c])=>/^\d{4}-\d\d-\d\d$/.test(k)&&okc(c))),L:Object.fromEntries(Object.entries(d.L||{}).filter(([k,x])=>/^\d{4}-\d\d-\d\d$/.test(k)&&x&&typeof x==='object').map(([k,x])=>[k,{f:String(x.f||'').slice(0,200),b:String(x.b||'').slice(0,200),e:okc(x.e)?x.e:null,p:typeof x.p==='number'&&x.p>=0&&x.p<=500?x.p:null,s:Number.isInteger(x.s)&&x.s>=0&&x.s<=1440?x.s:null,a:cleanA(x.a)}]))};
+  return{R:d.R,F:cleanF(d.F),M:d.M==='i'?'i':'c',W:d.W==='p'?'p':'a',D:Object.fromEntries(Object.entries(d.D||{}).filter(([k,c])=>/^\d{4}-\d\d-\d\d$/.test(k)&&okc(c))),L:Object.fromEntries(Object.entries(d.L||{}).filter(([k,x])=>/^\d{4}-\d\d-\d\d$/.test(k)&&x&&typeof x==='object').map(([k,x])=>[k,{f:String(x.f||'').slice(0,200),b:String(x.b||'').slice(0,200),e:okc(x.e)?x.e:null,p:typeof x.p==='number'&&x.p>=0&&x.p<=500?x.p:null,s:Number.isInteger(x.s)&&x.s>=0&&x.s<=1440?x.s:null,a:cleanA(x.a)}]))};
 }
 const eur=c=>(c/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',val=c=>(c/100).toFixed(2).replace('.',',');
 const cents=s=>{s=s.trim().replace(/\s*€$/,'');if(!s)return 0;return/^\d{1,3}([.,]\d{0,2})?$/.test(s)?Math.round(+s.replace(',','.')*100):NaN};
@@ -194,9 +200,9 @@ const nb=n=>`${n} midi${n>1?'s':''}`;
 // pend : éléments modifiés pas encore confirmés. cloud : off, wait, ok ou err.
 const PK=KEY+'-attente',START=JSON.stringify([500,500,500,500,500,0,0]);
 let pend=new Set(),col=null,ready=false,busy=false,cloud='off',tick=0;
-const rec=k=>k==='cfg'?{R:S.R,F:S.F,M:S.M}:{c:S.D[k]??null,...(S.L[k]||{...NIL})};
+const rec=k=>k==='cfg'?{R:S.R,F:S.F,M:S.M,W:S.W}:{c:S.D[k]??null,...(S.L[k]||{...NIL})};
 function put(k,d){
-  if(k==='cfg'){const x=clean({R:d.R,F:d.F,M:d.M});if(x){S.R=[...x.R];S.F=x.F;S.M=x.M}return}
+  if(k==='cfg'){const x=clean({R:d.R,F:d.F,M:d.M,W:d.W});if(x){S.R=[...x.R];S.F=x.F;S.M=x.M;S.W=x.W}return}
   const x=clean({R:S.R,D:{[k]:d.c},L:{[k]:d}});if(k in x.D)S.D[k]=x.D[k];else delete S.D[k];
   if(empty(x.L[k]))delete S.L[k];else S.L[k]=x.L[k];
 }
@@ -232,7 +238,7 @@ function got(snap){
   }
   if(!ready){ // notes gardées jusqu'ici dans le navigateur seulement
     for(const k of new Set([...Object.keys(S.D),...Object.keys(S.L)]))if(!R.has(k))pend.add(k);
-    if(!R.has('cfg')&&(JSON.stringify(S.R)!==START||Object.keys(S.F).length||S.M!=='c'))pend.add('cfg');
+    if(!R.has('cfg')&&(JSON.stringify(S.R)!==START||Object.keys(S.F).length||S.M!=='c'||S.W!=='a'))pend.add('cfg');
     ready=true;
   }
   if(cloud!=='err'||!pend.size)cloud='ok';
@@ -289,8 +295,12 @@ function caisse(a){ // prix des paquets entiers à acheter
   const F=Object.fromEntries(foods().map(f=>[f.k,f])),G={};for(const o of a)if(o.g>0)G[o.k]=(G[o.k]||0)+o.g;let t=0;
   for(const k in G){const x=F[k];if(!x)return null;const m=shop(x);if(x[m]===null)return null;t+=x[m]*Math.ceil(G[k]/x['g'+m])}return t;
 }
-const total=a=>({c:Math.round(a.reduce((t,o)=>t+(o.c||0)*o.g/100,0)),p:Math.min(500,Math.round(a.reduce((t,o)=>t+o.p*o.g/100,0)*10)/10)});
-const line=o=>{const x=foods().find(f=>f.k===o.k);return`${gram(o.p*o.g/100)} de protéines, ${o.c===null?'prix inconnu':eur(Math.round(o.c*o.g/100))+' la portion'}${x?`<br>🛒 Paquet : ${pack(x,shop(x))}`:''}`};
+// un aliment d'un repas ; prix entier (w) pour ce qui est acheté tout prêt, sinon prix de la portion
+function mk(x,g,all){const m=shop(x);return{k:x.k,n:x.e+' '+x.n,g,p:x.p,c:price(x),...((all||x.v==='r')&&x[m]!==null?{w:x[m],q:x['g'+m]}:{})}}
+const cost=o=>o.w!==undefined?o.w*Math.ceil(o.g/o.q):(o.c||0)*o.g/100;
+const total=a=>({c:Math.round(a.reduce((t,o)=>t+cost(o),0)),p:Math.min(500,Math.round(a.reduce((t,o)=>t+o.p*o.g/100,0)*10)/10)});
+const line=o=>{const x=foods().find(f=>f.k===o.k),m=x&&shop(x),ou=x&&m!==S.M&&x[m]!==null?` chez ${SHOP[m]}`:'';
+  return`${gram(o.p)} de protéines pour 100 g, soit ${gram(o.p*o.g/100)}<br>🛒 `+(o.w!==undefined?`${eur(cost(o))} en entier (${kg(o.q)})${ou}`:`${o.c===null?'Prix inconnu':eur(Math.round(cost(o)))+' la portion'}${x&&x[m]!==null?`, paquet ${pack(x,m)}${ou}`:''}`)};
 const day=()=>S.L[sel]||{...NIL};
 function setA(a){ // prix et protéines suivent le calcul, sauf si tu les as écrits toi-même
   const x=day(),o=total(x.a),n=total(a),had=x.a.length;
@@ -302,7 +312,7 @@ const seg=(id,o,v)=>$(id).innerHTML=o.map(([a,b])=>`<button type="button" data-v
 function items(){
   if(!$('it'))return;const x=day(),opt=v=>foods().filter(o=>o.v===v).sort((a,b)=>a.n.localeCompare(b.n,'fr')).map(o=>`<option value="${esc(o.k)}">${esc(o.e+' '+o.n)}</option>`).join('');
   seg('shop',[['c','🛒 Carrefour'],['i','🛒 Intermarché']],S.M);
-  $('add').innerHTML=`<option value="">➕ Ajouter un aliment</option><optgroup label="Végétal">${opt('v')}</optgroup><optgroup label="Animal">${opt('a')}</optgroup>`;
+  $('add').innerHTML=`<option value="">➕ Ajouter un aliment</option><optgroup label="Prêt à manger (prix entier)">${opt('r')}</optgroup><optgroup label="Végétal">${opt('v')}</optgroup><optgroup label="Animal">${opt('a')}</optgroup>`;
   $('it').innerHTML=x.a.map((o,i)=>`<div class="it"><div>${esc(o.n)}<small>${line(o)}</small></div><button class="sq" data-st="-10" data-i="${i}" aria-label="Moins 10 g : ${esc(o.n)}">−</button><input data-g="${i}" inputmode="decimal" autocomplete="off" value="${String(o.g).replace('.',',')}" aria-label="Grammes : ${esc(o.n)}"><span>g</span><button class="sq" data-st="10" data-i="${i}" aria-label="Plus 10 g : ${esc(o.n)}">+</button><button class="sq" data-rm="${i}" aria-label="Retirer : ${esc(o.n)}">✕</button></div>`).join('');
 }
 function grams(i,g){setA(day().a.map((o,j)=>j===i?{...o,g}:o));const el=document.querySelectorAll('#it small')[i];if(el)el.innerHTML=line(day().a[i])}
@@ -325,12 +335,31 @@ Pâtes tofu cacahuète|tofu 150,pates 90,bcacah 25|Fais dorer le tofu, mélange 
 Pâtes aux lentilles|pates 80,lent 70|Cuis les lentilles environ 25 min et les pâtes à part, mélange avec des épices. Se mange froid.
 Purée de pois cassés et œuf|pcasse 90,oeuf 55,pain 60|Cuis les pois cassés environ 40 min, écrase-les, ajoute 1 œuf dur.
 Tartines cacahuète et fromage blanc|pain 120,bcacah 30,fblanc 200|À préparer le matin, sans cuisson.
-Pois cassés et pain|pcasse 90,pain 60|Cuis les pois cassés environ 40 min avec des épices, mange avec le pain.
-Baguette rillettes|baguette 125,rill 50|Ouvre la baguette et tartine les rillettes, sans cuisson.|Yop (250 g);yop 250`.split('\n').map(l=>{const[n,a,h,x]=l.split('|'),b=x?.split(';');return{n,a:parts2(a),h,fix:b&&{n:b[0],a:parts2(b[1])}}}); // fix : boisson imposée
+Pois cassés et pain|pcasse 90,pain 60|Cuis les pois cassés environ 40 min avec des épices, mange avec le pain.`.split('\n').map(l=>{const[n,a,h]=l.split('|');return{n,a:parts2(a),h}});
 // Grosse faim : plus de féculents (l'énergie pour la prise de masse), environ 3 fois sur 4 si le budget suit
-const BIG={pates:1.4,lent:1.4,pcasse:1.4,pchic:1.4,pain:1.5,hrouge:1.5,baguette:2,rill:2},OFTEN=.75;
+const BIG={pates:1.4,lent:1.4,pcasse:1.4,pchic:1.4,pain:1.5,hrouge:1.5},OFTEN=.75;
 const more=a=>a.map(([k,g])=>[k,BIG[k]?Math.round(g*BIG[k]/5)*5:g]);
-const SWEET=['skyr 150','fblanc 200','yaourt 250','emm 30','cacah 30',''].map(parts2),DRINK=[['Yop (250 g)','yop 250'],['Eau','']].map(([n,a])=>({n,a:parts2(a)}));
+const SWEET=['skyr 150','fblanc 200','emm 30','cacah 30',''].map(parts2),DRINK=[['Yop','yop 300'],['Eau','']].map(([n,a])=>({n,a:parts2(a)}));
+// Tout prêt : produits entiers, au prix du magasin choisi. Avec un sandwich, un 2e sandwich ou du skyr pour les grosses faims.
+const HB='Ouvre la baguette et garnis-la, sans cuisson.',PRETS=[...['sandpc','sandje','sandpm','sandpo','sandto','sandth','sandro'].map(k=>({k,h:'Tout prêt, rien à préparer.'})),
+  {n:'Baguette au thon',a:'baguette 250,thon 100',h:HB},{n:'Baguette au jambon',a:'baguette 250,jambon 120',h:HB},{n:'Baguette rillettes',a:'baguette 250,rill 100',h:HB}];
+function toutPret(F,max){
+  const ok=k=>F[k]&&F[k][S.M]!==null,own=foods().filter(x=>x.v==='r'&&!BASE[x.k]&&norm(x.n).includes('sandwich')).map(x=>({k:x.k,h:'Tout prêt, rien à préparer.'}));
+  const sand=[...PRETS.filter(d=>d.k),...own].filter(d=>ok(d.k)),full=k=>[k,F[k]['g'+S.M]],all=[],big=Math.random()<OFTEN;
+  for(const d of[...sand,...PRETS.filter(d=>!d.k)]){
+    const a=d.k?[full(d.k)]:parts2(d.a);if(!a.every(([k])=>ok(k)))continue;
+    const plus=[[]];if(d.k&&big)plus.push([['skyr',300]],...sand.filter(o=>o!==d).map(o=>[full(o.k)]));
+    let C=[];for(const w of plus)for(const b of[['Yop',[['yop',300]]],['Coca Zéro',[['cocaz',330]]],['Eau',[]]]){
+      const l=[...a,...w,...b[1]];if(!l.every(([k])=>ok(k)))continue;
+      const o=l.map(([k,g])=>mk(F[k],g,true)),t=total(o),nm=d.k?F[d.k].n:d.n;
+      if(t.c<=max)C.push({d:{n:w.length?nm+' + '+F[w[0][0]].n:nm,h:d.h+(w[0]?.[0]==='skyr'?' Prends une cuillère pour le skyr.':'')},b:{n:b[0]},o,t,big:!!w.length||!d.k});
+    }
+    const pick=f=>{const L=C.filter(f);if(L.length)C=L};
+    if(Math.random()<.8)pick(c=>c.b.n==='Yop');if(big)pick(c=>c.big);
+    if(C.length)all.push(rnd(C));
+  }
+  return all;
+}
 function parts2(a){return a?a.split(',').map(t=>{const i=t.lastIndexOf(' ');return[t.slice(0,i),+t.slice(i+1)]}):[]}
 let idea=null,seen=[],bud={}; // bud : budget donné à la roue, par jour ouvert
 const wheel=()=>bud[sel]??amount(sel);
@@ -339,31 +368,31 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function gen(){
   const F=Object.fromEntries(foods().map(f=>[f.k,f])),max=wheel();
   const list=big=>{const all=[];for(const d of DISH){
-    const C=[],base=big?more(d.a):d.a;for(const w of d.fix?[[]]:SWEET)for(const b of d.fix?[d.fix]:DRINK){
+    const C=[],base=big?more(d.a):d.a;for(const w of SWEET)for(const b of DRINK){
       const a=[...base,...w,...b.a];if(!a.every(([k])=>F[k]&&price(F[k])!==null))continue;
-      const o=a.map(([k,g])=>({k,n:F[k].e+' '+F[k].n,g,p:F[k].p,c:price(F[k])})),t=total(o);if(t.c<=max)C.push({d,b,o,t,big});
+      const o=a.map(([k,g])=>mk(F[k],g)),t=total(o);if(t.c<=max)C.push({d,b,o,t,big});
     }
     if(C.length){const top=Math.max(...C.map(c=>c.t.p));all.push(rnd(C.filter(c=>c.t.p>=top-8)))} // le plus riche possible, avec un peu de variété
   }return all};
-  let all=list(Math.random()<OFTEN);
-  if(all.length<4)all=[...all,...list(false).filter(c=>!all.some(o=>o.d===c.d))]; // petit budget : on complète en portions normales
+  let all=S.W==='a'?toutPret(F,max):list(Math.random()<OFTEN);
+  if(S.W==='p'&&all.length<4)all=[...all,...list(false).filter(c=>!all.some(o=>o.d===c.d))]; // petit budget : on complète en portions normales
   const now=S.L[sel],same=idea&&idea.k===sel&&idea.n===now?.f; // toujours le repas proposé : on garde les notes d'avant lui
   const old=same?idea.old:now?JSON.parse(JSON.stringify(now)):null;
   if(!all.length){idea={...(same?idea:{}),k:sel,old,none:true,max};dayBox();return}
-  all.sort((a,b)=>b.t.p-a.t.p);const pool=all.filter((c,i)=>i<9||c.d.fix);let L=pool.filter(c=>!seen.includes(c.d.n));if(!L.length)L=pool.filter(c=>c.d.n!==seen[seen.length-1]);if(!L.length)L=pool;
+  all.sort((a,b)=>b.t.p-a.t.p);const pool=S.W==='a'?all:all.slice(0,9);let L=pool.filter(c=>!seen.includes(c.d.n));if(!L.length)L=pool.filter(c=>c.d.n!==seen[seen.length-1]);if(!L.length)L=pool;
   const c=rnd(L);seen=[...seen,c.d.n].slice(-5);
   const x={...NIL,s:now?.s??null,f:c.d.n,b:c.b.n,e:c.t.c,p:c.t.p,a:c.o};S.L[sel]=x;gone=null;
-  idea={k:sel,old,n:c.d.n,h:c.d.h,b:c.b.n,big:c.big};save(sel);dayBox();
+  idea={k:sel,old,n:c.d.n,h:c.d.h,b:c.b.n+(c.b.n==='Yop'?' : bois environ 300 g, garde le reste au frais':''),big:c.big};save(sel);dayBox();
 }
 function ungen(){if(!idea)return;if(idea.old)S.L[sel]=idea.old;else delete S.L[sel];idea=null;gone=null;save(sel);dayBox()}
 function card(){
   if(!idea||idea.k!==sel)return'';
-  if(idea.none)return`<div id="idea" role="status">😕 Aucun repas complet à ${eur(idea.max)} ou moins avec ta liste. Donne un budget plus grand à la roue ou vérifie tes prix.${idea.n?'<div class="acts"><button data-x="ungen">↩️ Annuler le repas proposé</button></div>':''}</div>`;
+  if(idea.none)return`<div id="idea" role="status">😕 Aucun repas complet à ${eur(idea.max)} ou moins chez ${SHOP[S.M]}. Donne un budget plus grand à la roue${S.W==='a'?' ou choisis « À préparer », bien moins cher':''}.${idea.n?'<div class="acts"><button data-x="ungen">↩️ Annuler le repas proposé</button></div>':''}</div>`;
   return`<div id="idea" role="status"><b>${esc(idea.n)}</b>${idea.big?'<p>😋 Grosse faim : portion XL. Garde le reste pour le goûter si c\'est trop.</p>':''}<p>👨‍🍳 ${esc(idea.h)}</p><p>🥤 ${esc(idea.b)}</p><p>🍎 Ajoute un fruit ou des légumes (pas comptés). Garde ton repas au frais.</p><div class="acts"><button data-x="ungen">↩️ Annuler ce repas</button></div></div>`;
 }
 let fcat='',fsort='r',fed=null,fund=null;
 function drawFoods(){
-  seg('fc',[['','Tous'],['v','🌱 Végétal'],['a','🍗 Animal']],fcat);seg('fs',[['r','Par euro'],['p','Protéines'],['c','Prix paquet']],fsort);
+  seg('fc',[['','Tous'],['v','🌱 Végétal'],['a','🍗 Animal'],['r','🥪 Prêt']],fcat);seg('fs',[['r','Par euro'],['p','Protéines'],['c','Prix paquet']],fsort);
   const w=norm($('fq').value).split(/\s+/).filter(Boolean),q=x=>best(x)<1e9&&best(x)>0?x.p*100/best(x):0,by={r:(a,b)=>q(b)-q(a),p:(a,b)=>b.p-a.p,c:(a,b)=>low(a)-low(b)}[fsort];
   $('foods').innerHTML=foods().filter(x=>(!fcat||x.v===fcat)&&w.every(t=>norm(x.n).includes(t))).sort(by).map(x=>`<button data-f="${esc(x.k)}"><span>${esc(x.e+' '+x.n)}${S.F[x.k]?' ✏️':''}<small>Carrefour : ${pack(x,'c')}</small><small>Intermarché : ${pack(x,'i')}</small></span><span style="flex:none;text-align:right">${gram(x.p)}<small>pour 100 g</small><strong style="display:block">${q(x)?Math.round(q(x))+' g/€':''}</strong></span></button>`).join('')||'<p class="note">Aucun aliment trouvé. Tu peux l\'ajouter juste au-dessus.</p>';
 }
@@ -383,7 +412,7 @@ function dayBox(){
   if(o){b.innerHTML=`<b>${long(sel)}</b><p>${o[1]}</p>${nuit}${fin}`;fill();return}
   b.innerHTML=`<b>${long(sel)}</b><h3>🍽️ Mon repas du midi</h3>
 <div class="seg" id="shop" role="group" aria-label="Magasin"></div>
-<div id="wheel"><label>🎡 Budget pour la roue du repas (€)<input id="wb" inputmode="decimal" autocomplete="off" value="${val(wheel())}"></label><div class="seg" role="group" aria-label="Budgets rapides">${[100,200,300,500].map(c=>`<button data-w="${c}" aria-pressed="${c===wheel()}">${c/100} €</button>`).join('')}</div>
+<div id="wheel"><label>🎡 Budget pour la roue du repas (€)<input id="wb" inputmode="decimal" autocomplete="off" value="${val(wheel())}"></label><div class="seg" role="group" aria-label="Type de repas">${[['a','🥪 Tout prêt'],['p','🍳 À préparer']].map(([v,t])=>`<button data-p="${v}" aria-pressed="${v===S.W}">${t}</button>`).join('')}</div><div class="seg" role="group" aria-label="Budgets rapides">${[100,200,300,500].map(c=>`<button data-w="${c}" aria-pressed="${c===wheel()}">${c/100} €</button>`).join('')}</div>
 <button id="gen" data-x="gen">${idea?.k===sel&&!idea.none?'🎲 Un autre repas':'🎲 Fais-moi mon repas'}</button></div>${card()}
 <select id="add" aria-label="Ajouter un aliment"></select><div id="it"></div><p id="cx" hidden></p><button data-x="calc" hidden></button>
 <label>🍽️ J'ai mangé (en mots)<input id="l-f" type="text" maxlength="200" autocomplete="off" placeholder="Ex. : sandwich poulet, pomme"></label>
@@ -396,7 +425,7 @@ function dayBox(){
 function fill(){ // remplit les champs du jour ouvert, sauf celui en cours de saisie
   if(!sel)return;const x=S.L[sel]||{...NIL},set=(i,v)=>{if($(i)&&$(i)!==document.activeElement)$(i).value=v};
   set('l-f',x.f);set('l-b',x.b);set('l-e',x.e===null?'':val(x.e));set('l-p',x.p===null?'':String(x.p).replace('.',','));set('dv',val(amount(sel)));set('wb',val(wheel()));if($('wb'))chips();set('l-s',x.s===null?'':String(x.s));
-  const cx=$('cx');if(cx){const t=x.a.length?caisse(x.a):null;cx.hidden=t===null;cx.textContent=t===null?'':`🧾 En caisse, si tu achètes tous les paquets : ${eur(t)}`}
+  const cx=$('cx');if(cx){const t=x.a.length?caisse(x.a):null;cx.hidden=t===null||t===total(x.a).c;cx.textContent=t===null?'':`🧾 En caisse, si tu achètes tous les paquets : ${eur(t)}`}
   const T=total(x.a),dif=x.a.length>0&&(x.e!==T.c||x.p!==T.p),cb=document.querySelector('[data-x=calc]');if(cb){cb.hidden=!dif;cb.textContent=`🧮 Remettre le calcul : ${eur(T.c)}, ${gram(T.p)}`}
   if($('it')&&!$('it').contains(document.activeElement))items();btn('def',sel in S.D);btn('clr',!empty(S.L[sel]));btn('und',gone?.k===sel);state();say();
 }
@@ -425,15 +454,16 @@ $('day').oninput=e=>{
 };
 // ne pas redessiner ici : le clic en cours serait perdu
 $('day').onchange=e=>{const t=e.target,x=S.L[sel];
-  if(t.id==='add'){const f=foods().find(o=>o.k===t.value);if(f&&day().a.length<30){t.blur();setA([...day().a,{k:f.k,n:f.e+' '+f.n,g:f.k==='oeuf'?110:100,p:f.p,c:price(f)}]);items()}return}
+  if(t.id==='add'){const f=foods().find(o=>o.k===t.value);if(f&&day().a.length<30){t.blur();setA([...day().a,mk(f,f.k==='oeuf'?110:f.k==='yop'?300:f.v==='r'?f['g'+shop(f)]:100)]);items()}return}
   if(t.id==='wb'){t.value=val(wheel());t.removeAttribute('aria-invalid');return}
   if(t.dataset.g){t.value=String(day().a[+t.dataset.g]?.g??0).replace('.',',');t.removeAttribute('aria-invalid');return}
   if(t.id==='dv')t.value=val(amount(sel));else if(t.id==='l-e')t.value=x&&x.e!==null?val(x.e):'';else if(t.id==='l-p')t.value=x&&x.p!==null?String(x.p).replace('.',','):'';t.removeAttribute('aria-invalid')};
 $('day').onclick=e=>{const h=e.target.dataset,x=h.x;
   if(h.st){const i=+h.i,g=Math.min(5000,Math.max(0,day().a[i].g+ +h.st));grams(i,g);document.querySelector(`[data-g="${i}"]`).value=String(g).replace('.',',');return}
   if(h.w){bud[sel]=+h.w;$('wb').value=val(+h.w);$('wb').removeAttribute('aria-invalid');chips();return}
+  if(h.p){S.W=h.p;save('cfg');document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.W));return}
   if(h.rm){setA(day().a.filter((_,i)=>i!==+h.rm));items();return}
-  if(h.v&&e.target.closest('#shop')){S.M=h.v;save('cfg');const F=foods();if(day().a.length)setA(day().a.map(o=>{const f=F.find(y=>y.k===o.k);return f?{...o,c:price(f)}:o}));items();return}
+  if(h.v&&e.target.closest('#shop')){S.M=h.v;save('cfg');const F=foods();if(day().a.length)setA(day().a.map(o=>{const f=F.find(y=>y.k===o.k);return f?{...mk(f,o.g,o.w!==undefined),n:o.n,p:o.p}:o}));items();return}
   if(!x)return;
   if(x==='gen'||x==='ungen'){x==='gen'?gen():ungen();$('gen').focus({preventScroll:true});return}
   if(idea?.k===sel&&x!=='calc'&&x!=='def')idea=null;
