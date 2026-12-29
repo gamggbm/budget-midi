@@ -51,7 +51,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:#1c0b22
 .cal button{position:relative}.cal i{position:absolute;top:-4px;right:-3px;width:15px;height:15px;border-radius:50%;border:2px solid var(--bg)}
 .it{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0;border-top:1px solid #7d5488}.it div{flex:1 1 100%;line-height:1.25}.it small,#foods small{display:block;font-size:14px;color:var(--dim);font-weight:400}.it input{width:76px}.it [data-rm]{margin-left:auto}
 #day .sq{width:46px;padding:0}#day #add{background:var(--tom);color:#2a0d08;font-weight:800;border:0;margin-top:12px}
-#day #gen{width:100%;min-height:56px;font-size:18px;background:#ffd84d;color:#2b2100;font-weight:800;margin-top:12px}#idea{background:#27122e;border-radius:12px;padding:12px 14px;margin-top:10px}#idea[hidden]{display:none}#wheel{background:#59366a;border-radius:14px;padding:14px;margin-top:12px}#wheel label{margin:0}#wheel .seg{margin-top:8px}#wheel #gen{margin-top:10px}
+#day #gen{width:100%;min-height:56px;font-size:18px;background:#ffd84d;color:#2b2100;font-weight:800;margin-top:12px}#idea{background:#27122e;border-radius:12px;padding:12px 14px;margin-top:10px}#idea[hidden],#cf[hidden]{display:none}#cf{background:#27122e;border:2px solid #ff7152;border-radius:12px;padding:12px 14px;margin-top:10px}#cf p{margin:4px 0 0}#day #cf [data-x=clr]{background:var(--tom);color:#2a0d08;font-weight:800}#wheel{background:#59366a;border-radius:14px;padding:14px;margin-top:12px}#wheel label{margin:0}#wheel .seg{margin-top:8px}#wheel #gen{margin-top:10px}
 .seg{display:flex;gap:6px;margin-top:10px}.seg button{flex:1;padding:8px 4px;font-size:15px}#day .seg [aria-pressed=true],.seg [aria-pressed=true]{background:var(--ink);color:#27122e}
 #list[hidden],#ff[hidden]{display:none}#list>input{width:100%;text-align:left;padding:8px 12px;font-weight:400;margin-top:10px}
 #foods{display:grid;margin-top:12px}#foods button{display:flex;align-items:center;gap:10px;text-align:left;background:none;border-radius:0;border-top:1px solid #59366a;padding:10px 0;font-weight:600}#foods button>span{flex:1}#foods strong{white-space:nowrap;color:#ffd84d}
@@ -408,7 +408,7 @@ function setFood(k,v,msg){ // v : valeurs, null = supprimé, undefined = valeurs
 function dayBox(){
   const b=$('day');b.hidden=!sel;if(!sel)return;const o=off(sel);
   const nuit=`<h3>😴 Mon sommeil</h3><label>J'ai dormi, la nuit d'avant<select id="l-s"><option value="">À remplir</option>${Array.from({length:57},(_,i)=>`<option value="${i*15}">${hm(i*15)}</option>`).join('')}</select></label><p id="sz" class="pill" role="status"></p>`;
-  const fin=`<p class="sv"></p><div class="acts"><button data-x="clr">🗑️ Effacer mes notes</button><button data-x="und">↩️ Récupérer mes notes</button></div>`;
+  const fin=`<p class="sv"></p><div class="acts">${o?'<button data-x="clr">🗑️ Effacer mon sommeil</button>':'<button data-x="ask">🗑️ Annuler tout le repas</button>'}<button data-x="und">↩️ Récupérer mes notes</button></div>${o?'':'<div id="cf" role="alertdialog" aria-labelledby="cft" hidden><b id="cft">Effacer tout ce repas ?</b><p>Aliments, boisson, prix et protéines. Ton sommeil et ton budget restent.</p><div class="acts"><button data-x="clr">✅ Oui, effacer</button><button data-x="keep">✕ Non, garder</button></div></div>'}`;
   if(o){b.innerHTML=`<b>${long(sel)}</b><p>${o[1]}</p>${nuit}${fin}`;fill();return}
   b.innerHTML=`<b>${long(sel)}</b><h3>🍽️ Mon repas du midi</h3>
 <div class="seg" id="shop" role="group" aria-label="Magasin"></div>
@@ -427,8 +427,10 @@ function fill(){ // remplit les champs du jour ouvert, sauf celui en cours de sa
   set('l-f',x.f);set('l-b',x.b);set('l-e',x.e===null?'':val(x.e));set('l-p',x.p===null?'':String(x.p).replace('.',','));set('dv',val(amount(sel)));set('wb',val(wheel()));if($('wb'))chips();set('l-s',x.s===null?'':String(x.s));
   const cx=$('cx');if(cx){const t=x.a.length?caisse(x.a):null;cx.hidden=t===null||t===total(x.a).c;cx.textContent=t===null?'':`🧾 En caisse, si tu achètes tous les paquets : ${eur(t)}`}
   const T=total(x.a),dif=x.a.length>0&&(x.e!==T.c||x.p!==T.p),cb=document.querySelector('[data-x=calc]');if(cb){cb.hidden=!dif;cb.textContent=`🧮 Remettre le calcul : ${eur(T.c)}, ${gram(T.p)}`}
-  if($('it')&&!$('it').contains(document.activeElement))items();btn('def',sel in S.D);btn('clr',!empty(S.L[sel]));btn('und',gone?.k===sel);state();say();
+  if($('it')&&!$('it').contains(document.activeElement))items();btn('def',sel in S.D);clrs();btn('und',gone?.k===sel);state();say();
 }
+// jour de cours : annuler le repas demande une confirmation ; jour sans cours : seul le sommeil s'efface
+const clrs=()=>{const x=S.L[sel];if($('cf')){const on=!!x&&!noMeal(x);btn('ask',on);if(!on)$('cf').hidden=true}else btn('clr',!empty(x))};
 const btn=(x,on)=>{const b=document.querySelector(`[data-x=${x}]`);if(b)b.hidden=!on};
 const four=()=>$('four').innerHTML=[0,1,3,4].map(i=>`<label>${J[i][0].toUpperCase()+J[i].slice(1)}<input id="r${i}" data-r="${i}" inputmode="decimal" autocomplete="off" value="${val(S.R[i])}"></label>`).join('');
 const go=i=>{cur=Math.max(0,Math.min(MOIS.length-1,i));sel='';dayBox();view()};
@@ -450,7 +452,7 @@ $('day').oninput=e=>{
     x[id==='l-e'?'e':'p']=n;
   }
   if(empty(x))delete S.L[sel];else S.L[sel]=x;
-  gone=null;btn('und',false);btn('clr',!empty(x));save(sel);state();
+  gone=null;btn('und',false);clrs();save(sel);state();
 };
 // ne pas redessiner ici : le clic en cours serait perdu
 $('day').onchange=e=>{const t=e.target,x=S.L[sel];
@@ -465,11 +467,12 @@ $('day').onclick=e=>{const h=e.target.dataset,x=h.x;
   if(h.rm){setA(day().a.filter((_,i)=>i!==+h.rm));items();return}
   if(h.v&&e.target.closest('#shop')){S.M=h.v;save('cfg');const F=foods();if(day().a.length)setA(day().a.map(o=>{const f=F.find(y=>y.k===o.k);return !f?o:o.w===undefined?{...o,c:price(f)}:{...mk(f,o.g),n:o.n,p:o.p}}));items();return}
   if(!x)return;
+  if(x==='ask'||x==='keep'){$('cf').hidden=x==='keep';document.querySelector(`[data-x=${x==='ask'?'keep':'ask'}]`).focus({preventScroll:true});if(x==='ask')$('cf').scrollIntoView({block:'nearest'});return}
   if(x==='gen'||x==='ungen'){x==='gen'?gen():ungen();$('gen').focus({preventScroll:true});return}
   if(idea?.k===sel&&x!=='calc'&&x!=='def')idea=null;
   if(x==='calc'){const y=day(),T=total(y.a);y.e=T.c;y.p=T.p}
   if(x==='no')S.D[sel]=0;if(x==='def')delete S.D[sel];
-  if(x==='clr'){gone={k:sel,v:S.L[sel]};delete S.L[sel]}
+  if(x==='clr'){const v=S.L[sel];gone={k:sel,v};if($('cf')&&v?.s!=null)S.L[sel]={...NIL,s:v.s};else delete S.L[sel]}
   if(x==='und'&&gone){S.L[gone.k]=gone.v;gone=null}
   save(sel);dayBox()};
 $('four').oninput=e=>typed(e,'cfg',c=>S.R[+e.target.dataset.r]=c);
