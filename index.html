@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Budget du midi</title>
-<meta name="claude:search" content="Site en français pour prévoir, mois par mois, le budget des repas du midi au lycée en zone B, de janvier à décembre 2027. Le calendrier marque les vacances scolaires et les jours fériés, ne compte pas le mercredi, et calcule le total du mois. On touche un jour pour noter ce qu'on a mangé et bu à midi, le prix payé et les protéines : le jour passe au vert, jaune, orange ou rouge selon le budget. On y note aussi ses heures de sommeil, avec un objectif de 8 h. Une liste d'aliments avec prix Carrefour et Intermarché calcule le prix et les protéines. Fond aubergine sombre, accent tomate, emojis. Calendrier de budget cantine.">
+<meta name="claude:search" content="Site en français pour prévoir, mois par mois, le budget des repas du midi au lycée en zone B, de janvier à décembre 2027. Le calendrier marque les vacances scolaires et les jours fériés, ne compte pas le mercredi, et calcule le total du mois. On touche un jour pour noter ce qu'on a mangé et bu à midi, le prix payé et les protéines : le jour passe au vert, jaune, orange ou rouge selon le budget. On y note aussi ses heures de sommeil, avec un objectif de 8 h. Une liste d'aliments avec prix Carrefour et Intermarché calcule le prix et les protéines, et un bouton propose un repas riche en protéines avec une boisson. Fond aubergine sombre, accent tomate, emojis. Calendrier de budget cantine.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
@@ -51,6 +51,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:#1c0b22
 .cal button{position:relative}.cal i{position:absolute;top:-4px;right:-3px;width:15px;height:15px;border-radius:50%;border:2px solid var(--bg)}
 .it{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0;border-top:1px solid #7d5488}.it div{flex:1 1 100%;line-height:1.25}.it small,#foods small{display:block;font-size:14px;color:var(--dim);font-weight:400}.it input{width:76px}.it [data-rm]{margin-left:auto}
 #day .sq{width:46px;padding:0}#day #add{background:var(--tom);color:#2a0d08;font-weight:800;border:0;margin-top:12px}
+#day #gen{width:100%;min-height:56px;font-size:18px;background:#ffd84d;color:#2b2100;font-weight:800;margin-top:12px}#idea{background:#27122e;border-radius:12px;padding:12px 14px;margin-top:10px}#idea[hidden]{display:none}
 .seg{display:flex;gap:6px;margin-top:10px}.seg button{flex:1;padding:8px 4px;font-size:15px}#day .seg [aria-pressed=true],.seg [aria-pressed=true]{background:var(--ink);color:#27122e}
 #list[hidden],#ff[hidden]{display:none}#list>input{width:100%;text-align:left;padding:8px 12px;font-weight:400;margin-top:10px}
 #foods{display:grid;margin-top:12px}#foods button{display:flex;align-items:center;gap:10px;text-align:left;background:none;border-radius:0;border-top:1px solid #59366a;padding:10px 0;font-weight:600}#foods button>span{flex:1}#foods strong{white-space:nowrap;color:#ffd84d}
@@ -289,6 +290,49 @@ function items(){
   $('it').innerHTML=x.a.map((o,i)=>`<div class="it"><div>${esc(o.n)}<small>${line(o)}</small></div><button class="sq" data-st="-10" data-i="${i}" aria-label="Moins 10 g : ${esc(o.n)}">−</button><input data-g="${i}" inputmode="decimal" autocomplete="off" value="${String(o.g).replace('.',',')}" aria-label="Grammes : ${esc(o.n)}"><span>g</span><button class="sq" data-st="10" data-i="${i}" aria-label="Plus 10 g : ${esc(o.n)}">+</button><button class="sq" data-rm="${i}" aria-label="Retirer : ${esc(o.n)}">✕</button></div>`).join('');
 }
 function grams(i,g){setA(day().a.map((o,j)=>j===i?{...o,g}:o));const el=document.querySelectorAll('#it small')[i];if(el)el.textContent=line(day().a[i])}
+// Idées de midi : nom | aliments et grammes | préparation
+const DISH=`Salade de pâtes au thon|pates 100,thon 110,emm 30|Cuis les pâtes la veille, mélange avec le thon et le fromage. Se mange froid.
+Salade de lentilles aux œufs|lent 80,oeuf 110,pain 60|Cuis les lentilles et 2 œufs durs la veille. Se mange froid.
+Sandwich poulet emmental|pain 120,poulet 130,emm 30|Fais bien cuire le poulet la veille, puis monte le sandwich.
+Pâtes au poulet|pates 100,poulet 140,emm 20|Fais bien cuire le poulet, mélange aux pâtes. À réchauffer ou froid.
+Sandwich thon et œuf|pain 120,thon 100,oeuf 55|Écrase le thon avec 1 œuf dur, tartine le pain.
+Pâtes bolo au soja|pates 100,soja 40,emm 30|Trempe le soja 10 min dans l'eau chaude, fais-le revenir, mélange aux pâtes.
+Chili haricots et soja|hrouge 200,soja 40,pain 80|Trempe le soja, fais-le mijoter avec les haricots et des épices.
+Salade de pois chiches au thon|pchic 70,thon 110,pain 60|Trempe les pois chiches une nuit, cuis-les bien, ajoute le thon. Se mange froid.
+Dinde et lentilles|dinde 130,lent 80|Fais bien cuire la dinde, sers avec les lentilles.
+Omelette au fromage|oeuf 165,emm 30,pain 100|Bats 3 œufs avec le fromage, cuis à la poêle. Bon aussi en sandwich.
+Colin et pois cassés|colin 170,pcasse 80|Cuis les pois cassés environ 40 min, le colin 10 min à la poêle.
+Steak haché et pâtes|steak 125,pates 100|Cuis le steak à cœur, sers avec les pâtes.
+Sandwich jambon emmental|jambon 90,pain 120,emm 40|À monter le matin, sans cuisson.
+Lentilles aux sardines|lent 80,sard 95,pain 60|Cuis les lentilles la veille, ajoute les sardines. Se mange froid.
+Pâtes tofu cacahuète|tofu 150,pates 90,bcacah 25|Fais dorer le tofu, mélange avec les pâtes et le beurre de cacahuète.`.split('\n').map(l=>{const[n,a,h]=l.split('|');return{n,a:parts2(a),h}});
+const SWEET=['skyr 150','fblanc 200','skyr 125','cacah 30'].map(parts2),DRINK=[['Lait (250 ml) enrichi au lait en poudre','lait 250,laitp 15'],['Lait (300 ml)','lait 300'],['Lait (250 ml)','lait 250'],['Eau','']].map(([n,a])=>({n,a:parts2(a)}));
+function parts2(a){return a?a.split(',').map(t=>{const i=t.lastIndexOf(' ');return[t.slice(0,i),+t.slice(i+1)]}):[]}
+let idea=null,seen=[];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function gen(){
+  const F=Object.fromEntries(foods().map(f=>[f.k,f])),max=amount(sel),all=[];
+  for(const d of DISH){
+    const C=[];for(const w of SWEET)for(const b of DRINK){
+      const a=[...d.a,...w,...b.a];if(!a.every(([k])=>F[k]&&price(F[k])!==null))continue;
+      const o=a.map(([k,g])=>({k,n:F[k].e+' '+F[k].n,g,p:F[k].p,c:price(F[k])})),t=total(o);if(t.c<=max)C.push({d,b,o,t});
+    }
+    if(C.length){const top=Math.max(...C.map(c=>c.t.p));all.push(rnd(C.filter(c=>c.t.p>=top-4)))} // le plus riche possible, avec un peu de variété
+  }
+  const now=S.L[sel],same=idea&&idea.k===sel&&idea.n===now?.f; // toujours le repas proposé : on garde les notes d'avant lui
+  const old=same?idea.old:now?JSON.parse(JSON.stringify(now)):null;
+  if(!all.length){idea={...(same?idea:{}),k:sel,old,none:true,max};dayBox();return}
+  all.sort((a,b)=>b.t.p-a.t.p);let L=all.slice(0,9).filter(c=>!seen.includes(c.d.n));if(!L.length)L=all.slice(0,9);
+  const c=rnd(L);seen=[...seen,c.d.n].slice(-5);
+  const x={...NIL,s:now?.s??null,f:c.d.n,b:c.b.n,e:c.t.c,p:c.t.p,a:c.o};S.L[sel]=x;gone=null;
+  idea={k:sel,old,n:c.d.n,h:c.d.h,b:c.b.n};save(sel);dayBox();
+}
+function ungen(){if(!idea)return;if(idea.old)S.L[sel]=idea.old;else delete S.L[sel];idea=null;gone=null;save(sel);dayBox()}
+function card(){
+  if(!idea||idea.k!==sel)return'';
+  if(idea.none)return`<div id="idea" role="status">😕 Aucun repas complet à ${eur(idea.max)} ou moins avec ta liste. Augmente le budget de ce midi ou vérifie tes prix.${idea.n?'<div class="acts"><button data-x="ungen">↩️ Annuler le repas proposé</button></div>':''}</div>`;
+  return`<div id="idea" role="status"><b>${esc(idea.n)}</b><p>👨‍🍳 ${esc(idea.h)}</p><p>🥤 ${esc(idea.b)}</p><p>🍎 Ajoute un fruit ou des légumes (pas comptés). Garde ton repas au frais.</p><div class="acts"><button data-x="ungen">↩️ Annuler ce repas</button></div></div>`;
+}
 let fcat='',fsort='r',fed=null,fund=null;
 function drawFoods(){
   seg('fc',[['','Tous'],['v','🌱 Végétal'],['a','🍗 Animal']],fcat);seg('fs',[['r','Par euro'],['p','Protéines'],['c','Prix']],fsort);
@@ -312,6 +356,7 @@ function dayBox(){
   if(o){b.innerHTML=`<b>${long(sel)}</b><p>${o[1]}</p>${nuit}${fin}`;fill();return}
   b.innerHTML=`<b>${long(sel)}</b><h3>🍽️ Mon repas du midi</h3>
 <div class="seg" id="shop" role="group" aria-label="Magasin"></div>
+<button id="gen" data-x="gen">${idea?.k===sel&&!idea.none?'🎲 Un autre repas':'🎲 Fais-moi mon repas'}</button>${card()}
 <select id="add" aria-label="Ajouter un aliment"></select><div id="it"></div><button data-x="calc" hidden></button>
 <label>🍽️ J'ai mangé (en mots)<input id="l-f" type="text" maxlength="200" autocomplete="off" placeholder="Ex. : sandwich poulet, pomme"></label>
 <label>🥤 J'ai bu<input id="l-b" type="text" maxlength="200" autocomplete="off" placeholder="Ex. : eau"></label>
@@ -358,6 +403,8 @@ $('day').onclick=e=>{const h=e.target.dataset,x=h.x;
   if(h.rm){setA(day().a.filter((_,i)=>i!==+h.rm));items();return}
   if(h.v&&e.target.closest('#shop')){S.M=h.v;save('cfg');const F=foods();if(day().a.length)setA(day().a.map(o=>{const f=F.find(y=>y.k===o.k);return f?{...o,c:price(f)}:o}));items();return}
   if(!x)return;
+  if(x==='gen'||x==='ungen'){x==='gen'?gen():ungen();$('gen').focus({preventScroll:true});return}
+  if(idea?.k===sel&&x!=='calc'&&x!=='def')idea=null;
   if(x==='calc'){const y=day(),T=total(y.a);y.e=T.c;y.p=T.p}
   if(x==='no')S.D[sel]=0;if(x==='def')delete S.D[sel];
   if(x==='clr'){gone={k:sel,v:S.L[sel]};delete S.L[sel]}
